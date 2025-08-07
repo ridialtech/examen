@@ -20,6 +20,7 @@ public class ImmeubleController {
     public Page<Immeuble> all(@RequestParam(defaultValue = "0") int page,
                               @RequestParam(defaultValue = "10") int size) {
         return service.findAll(PageRequest.of(page, size));
+
     }
 
     @GetMapping("/{id}")

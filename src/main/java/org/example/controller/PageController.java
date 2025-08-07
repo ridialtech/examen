@@ -5,6 +5,7 @@ import org.example.service.ImmeubleService;
 import org.example.service.LocataireService;
 import org.example.service.PaiementService;
 import org.example.service.UniteLocationService;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,6 +29,7 @@ public class PageController {
         this.locataireService = locataireService;
         this.contratService = contratService;
         this.paiementService = paiementService;
+
     }
 
     @GetMapping("/")
@@ -64,4 +66,5 @@ public class PageController {
         model.addAttribute("paiements", paiementService.findAll());
         return "paiements";
     }
+
 }
