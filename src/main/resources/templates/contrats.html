@@ -1,31 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Liste des contrats</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          integrity="sha384-3xmqK7bLrYMUKAoRaCZEOk6/xKOxY4vhC8nUgVrQMz/7LlViI9shOfrU1bEw+94V" crossorigin="anonymous">
 </head>
 <body>
-<div>
+<div class="container mt-5">
     <h1 class="mb-4">Contrats</h1>
+    <a th:href="@{/contrats/nouveau}" class="btn btn-primary mb-3">Nouveau contrat</a>
     <table class="table table-striped">
         <thead>
         <tr>
-            <th>Unité</th>
+            <th>ID</th>
             <th>Locataire</th>
-            <th>Début</th>
-            <th>Fin</th>
+            <th>Immeuble/Unité</th>
+            <th>Date début</th>
+            <th>Date fin</th>
             <th>Montant</th>
+            <th>Paiements</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="c : ${contrats}">
-            <td th:text="${c.uniteLocation != null ? c.uniteLocation.numero : ''}"></td>
-            <td th:text="${c.locataire != null ? c.locataire.nom : ''}"></td>
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.locataire != null ? c.locataire.nom : 'N/A'}"></td>
+            <td>
+                <span th:text="${c.uniteLocation != null ? c.uniteLocation.immeuble.nom : 'N/A'}"></span>
+                - <span th:text="${c.uniteLocation != null ? c.uniteLocation.numero : ''}"></span>
+            </td>
             <td th:text="${c.dateDebut}"></td>
             <td th:text="${c.dateFin}"></td>
             <td th:text="${c.montant}"></td>
+            <td>
+                <a th:href="@{/paiements/contrat/{id}(id=${c.id})}" class="btn btn-sm btn-secondary">Voir</a>
+            </td>
         </tr>
         </tbody>
     </table>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-VkCGPDMu+eA4u5PICK98xlJGtwViu9dF1s6E6E27ZxGDjYTly+IlAcS1sdMOrdrg"
+        crossorigin="anonymous"></script>
 </body>
 </html>

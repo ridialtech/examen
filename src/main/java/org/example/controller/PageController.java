@@ -5,7 +5,6 @@ import org.example.service.ImmeubleService;
 import org.example.service.LocataireService;
 import org.example.service.PaiementService;
 import org.example.service.UniteLocationService;
-n
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
