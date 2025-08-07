@@ -9,4 +9,7 @@ public interface UniteLocationService {
     UniteLocation findById(Long id);
     UniteLocation save(UniteLocation unite);
     void delete(Long id);
+
+    List<UniteLocation> search(Double minLoyer, Double maxLoyer, Integer pieces, String adresse, String statut);
+
 }

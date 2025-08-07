@@ -34,4 +34,10 @@ public class UniteLocationServiceImpl implements UniteLocationService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public List<UniteLocation> search(Double minLoyer, Double maxLoyer, Integer pieces, String adresse, String statut) {
+        return repository.search(minLoyer, maxLoyer, pieces, adresse, statut);
+    }
+
 }

@@ -21,6 +21,16 @@ public class UniteLocationController {
         return service.findAll();
     }
 
+    @GetMapping("/search")
+    public List<UniteLocation> search(@RequestParam(required = false) Double minLoyer,
+                                      @RequestParam(required = false) Double maxLoyer,
+                                      @RequestParam(required = false) Integer pieces,
+                                      @RequestParam(required = false) String adresse,
+                                      @RequestParam(required = false) String statut) {
+        return service.search(minLoyer, maxLoyer, pieces, adresse, statut);
+    }
+
+
     @GetMapping("/{id}")
     public ResponseEntity<UniteLocation> one(@PathVariable Long id) {
         UniteLocation unite = service.findById(id);
