@@ -6,6 +6,12 @@ import org.example.service.PaiementService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.io.ByteArrayOutputStream;
+
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.pdf.PdfWriter;
+
 
 @Service
 public class PaiementServiceImpl implements PaiementService {
@@ -34,4 +40,27 @@ public class PaiementServiceImpl implements PaiementService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public byte[] generateReceipt(Long paiementId) {
+        Paiement paiement = findById(paiementId);
+        if (paiement == null) {
+            return null;
+        }
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            Document document = new Document();
+            PdfWriter.getInstance(document, out);
+            document.open();
+            document.add(new Paragraph("Reçu de paiement"));
+            document.add(new Paragraph("Date : " + paiement.getDatePaiement()));
+            document.add(new Paragraph("Montant : " + paiement.getMontant()));
+            document.add(new Paragraph("Statut : " + paiement.getStatut()));
+            document.close();
+            return out.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
 }

@@ -9,4 +9,6 @@ public interface PaiementService {
     Paiement findById(Long id);
     Paiement save(Paiement paiement);
     void delete(Long id);
+    byte[] generateReceipt(Long paiementId);
+
 }
