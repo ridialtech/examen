@@ -39,5 +39,4 @@ public class UniteLocationServiceImpl implements UniteLocationService {
     public List<UniteLocation> search(Double minLoyer, Double maxLoyer, Integer pieces, String adresse, String statut) {
         return repository.search(minLoyer, maxLoyer, pieces, adresse, statut);
     }
-
 }
