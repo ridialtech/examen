@@ -5,6 +5,7 @@ import org.example.repository.ImmeubleRepository;
 import org.example.service.ImmeubleService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class ImmeubleServiceImpl implements ImmeubleService {
     }
 
     @Override
+
     public Immeuble findById(Long id) {
         return repository.findById(id).orElse(null);
     }
