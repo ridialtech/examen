@@ -2,10 +2,11 @@ package org.example.controller;
 
 import org.example.model.Immeuble;
 import org.example.service.ImmeubleService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/immeubles")
@@ -17,8 +18,10 @@ public class ImmeubleController {
     }
 
     @GetMapping
-    public List<Immeuble> all() {
-        return service.findAll();
+    public Page<Immeuble> all(@RequestParam(defaultValue = "0") int page,
+                              @RequestParam(defaultValue = "10") int size) {
+        return service.findAll(PageRequest.of(page, size));
+
     }
 
     @GetMapping("/{id}")
