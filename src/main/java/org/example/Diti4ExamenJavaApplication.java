@@ -11,6 +11,7 @@ import org.example.service.UtilisateurService;
 
 @SpringBootApplication
 @EnableScheduling
+
 public class Diti4ExamenJavaApplication {
     public static void main(String[] args) {
         SpringApplication.run(Diti4ExamenJavaApplication.class, args);
@@ -29,4 +30,5 @@ public class Diti4ExamenJavaApplication {
             }
         };
     }
+
 }

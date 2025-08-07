@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 public interface ImmeubleService {
     List<Immeuble> findAll();
     Page<Immeuble> findAll(Pageable pageable);
+
     Immeuble findById(Long id);
     Immeuble save(Immeuble immeuble);
     void delete(Long id);

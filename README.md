@@ -25,6 +25,8 @@ Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db
 ./mvnw -Dflyway.url=jdbc:postgresql://localhost:5432/immobilier \
        -Dflyway.user=postgres \
        -Dflyway.password=postgres \
+       -Dflyway.password=root \
+
        flyway:migrate
 ```
 
