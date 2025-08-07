@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Créer un contrat</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          integrity="sha384-3xmqK7bLrYMUKAoRaCZEOk6/xKOxY4vhC8nUgVrQMz/7LlViI9shOfrU1bEw+94V" crossorigin="anonymous">
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="mb-4">Nouveau contrat</h1>
+    <form th:action="@{/contrats}" th:object="${contrat}" method="post" class="row g-3">
+        <div class="col-md-4">
+            <label for="locataireId" class="form-label">ID locataire</label>
+            <input type="number" name="locataireId" id="locataireId" class="form-control" placeholder="Id du locataire" required />
+        </div>
+        <div class="col-md-4">
+            <label for="uniteId" class="form-label">ID de l’unité</label>
+            <input type="number" name="uniteId" id="uniteId" class="form-control" placeholder="Id de l’unité" required />
+        </div>
+        <div class="col-md-4">
+            <label for="montant" class="form-label">Montant</label>
+            <input type="number" step="0.01" th:field="*{montant}" id="montant" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label for="dateDebut" class="form-label">Date début</label>
+            <input type="date" th:field="*{dateDebut}" id="dateDebut" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label for="dateFin" class="form-label">Date fin</label>
+            <input type="date" th:field="*{dateFin}" id="dateFin" class="form-control" />
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Créer</button>
+            <a th:href="@{/contrats}" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-VkCGPDMu+eA4u5PICK98xlJGtwViu9dF1s6E6N27ZxGDjYTly+IlAcS1sdMOrdrg"
+        crossorigin="anonymous"></script>
+</body>
+</html>

@@ -8,8 +8,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class Diti4ExamenJavaApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(Diti4ExamenJavaApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(Diti4ExamenJavaApplication.class, args);
+    }
 
 }

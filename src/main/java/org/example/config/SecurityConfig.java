@@ -23,6 +23,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/register", "/immeubles", "/unites", "/locataires", "/contrats", "/paiements", "/api/auth/register").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                 .anyRequest().authenticated())
             .userDetailsService(userDetailsService)
             .httpBasic(Customizer.withDefaults());

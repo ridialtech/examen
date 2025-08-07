@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -19,4 +20,5 @@ public class Locataire {
 
     @OneToMany(mappedBy = "locataire", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Contrat> contrats;
+
 }
