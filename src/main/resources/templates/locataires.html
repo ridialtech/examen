@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<head>
+    <title>Liste des locataires</title>
+</head>
+<body>
+<div>
+    <h1 class="mb-4">Locataires</h1>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${locataires}">
+            <td th:text="${l.nom}"></td>
+            <td th:text="${l.email}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
