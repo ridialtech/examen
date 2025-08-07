@@ -5,6 +5,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
+
 
 @Entity
 @Data
@@ -25,4 +27,8 @@ public class Contrat {
     @ManyToOne
     @JoinColumn(name = "locataire_id")
     private Locataire locataire;
+
+    @OneToMany(mappedBy = "contrat", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Paiement> paiements;
+
 }
