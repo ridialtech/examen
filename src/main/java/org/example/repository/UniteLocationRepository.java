@@ -20,4 +20,5 @@ public interface UniteLocationRepository extends JpaRepository<UniteLocation, Lo
                                @Param("pieces") Integer pieces,
                                @Param("adresse") String adresse,
                                @Param("statut") String statut);
+
 }

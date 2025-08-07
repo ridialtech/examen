@@ -11,4 +11,5 @@ public interface UniteLocationService {
     void delete(Long id);
 
     List<UniteLocation> search(Double minLoyer, Double maxLoyer, Integer pieces, String adresse, String statut);
+
 }

@@ -30,6 +30,7 @@ public class UniteLocationController {
         return service.search(minLoyer, maxLoyer, pieces, adresse, statut);
     }
 
+
     @GetMapping("/{id}")
     public ResponseEntity<UniteLocation> one(@PathVariable Long id) {
         UniteLocation unite = service.findById(id);

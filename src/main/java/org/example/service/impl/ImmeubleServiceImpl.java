@@ -28,6 +28,7 @@ public class ImmeubleServiceImpl implements ImmeubleService {
     }
 
     @Override
+
     public Immeuble findById(Long id) {
         return repository.findById(id).orElse(null);
     }
