@@ -30,5 +30,4 @@ public class Diti4ExamenJavaApplication {
             }
         };
     }
-
 }

@@ -21,12 +21,13 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/register", "/immeubles", "/unites", "/locataires", "/contrats", "/paiements", "/api/auth/register").permitAll()
+                .requestMatchers("/", "/login", "/register", "/immeubles", "/unites", "/locataires", "/contrats", "/paiements").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
                 .anyRequest().authenticated())
             .userDetailsService(userDetailsService)
-            .httpBasic(Customizer.withDefaults());
+            .formLogin(form -> form.loginPage("/login").permitAll())
+            .logout(logout -> logout.permitAll());
+
         return http.build();
     }
 

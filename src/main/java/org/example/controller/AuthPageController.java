@@ -16,6 +16,12 @@ public class AuthPageController {
         this.utilisateurService = utilisateurService;
     }
 
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
+
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("utilisateur", new Utilisateur());
