@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<head>
+    <title>Liste des unités</title>
+</head>
+<body>
+<div>
+    <h1 class="mb-4">Unités de location</h1>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Numéro</th>
+            <th>Surface</th>
+            <th>Pièces</th>
+            <th>Loyer</th>
+            <th>Statut</th>
+            <th>Immeuble</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${unites}">
+            <td th:text="${u.numero}"></td>
+            <td th:text="${u.surface}"></td>
+            <td th:text="${u.pieces}"></td>
+            <td th:text="${u.loyer}"></td>
+            <td th:text="${u.statut}"></td>
+            <td th:text="${u.immeuble != null ? u.immeuble.nom : ''}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
