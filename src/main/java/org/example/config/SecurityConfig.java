@@ -27,6 +27,7 @@ public class SecurityConfig {
             .userDetailsService(userDetailsService)
             .formLogin(form -> form.loginPage("/login").permitAll())
             .logout(logout -> logout.permitAll());
+
         return http.build();
     }
 
