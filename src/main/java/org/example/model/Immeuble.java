@@ -21,6 +21,7 @@ public class Immeuble {
     @ElementCollection
     private List<String> equipements;
 
+
     @OneToMany(mappedBy = "immeuble", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UniteLocation> unites;
 }
