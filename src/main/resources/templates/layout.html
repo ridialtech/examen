@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout">
+<head>
+    <meta charset="UTF-8">
+    <title th:replace="~{::title}">Gestion Immeubles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}">Immo</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/immeubles}">Immeubles</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/unites}">Unités</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/locataires}">Locataires</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/contrats}">Contrats</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/paiements}">Paiements</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/register}">Inscription</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container" th:insert="~{::body}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
