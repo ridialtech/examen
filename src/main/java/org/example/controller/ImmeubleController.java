@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+
 @RestController
 @RequestMapping("/api/immeubles")
 public class ImmeubleController {
@@ -20,6 +21,7 @@ public class ImmeubleController {
     public Page<Immeuble> all(@RequestParam(defaultValue = "0") int page,
                               @RequestParam(defaultValue = "10") int size) {
         return service.findAll(PageRequest.of(page, size));
+
     }
 
     @GetMapping("/{id}")
