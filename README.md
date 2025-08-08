@@ -1,3 +1,4 @@
+
 # Application Web de Gestion des Locations d’Immeubles
 
 ## Aperçu
@@ -43,6 +44,7 @@ Les tests peuvent être exécutés avec :
 ```bash
 ./mvnw test
 ```
+
 
 ## Structure du projet
 - `model/` : entités JPA (Immeuble, UniteLocation, Locataire, Contrat, Paiement, Utilisateur)
