@@ -4,7 +4,7 @@ Ce dépôt contient le squelette d’une application Spring Boot destinée à la
 
 ## Lancer l’application
 1. Assurez-vous d’avoir **JDK 17** et **Maven** installés.
-2. Configurez une base de données PostgreSQL accessible via `jdbc:postgresql://localhost:5432/immobilier` avec l’utilisateur `postgres`/`postgres`.
+2. Configurez une base de données PostgreSQL accessible via `jdbc:postgresql://localhost:5432/immobilier` avec l’utilisateur `postgres`/`root`.
 3. Exécutez :
    ```bash
    ./mvnw spring-boot:run
@@ -19,6 +19,7 @@ Au démarrage, trois comptes sont créés automatiquement :
 | ADMIN | admin@demo.com | password |
 | OWNER | owner@demo.com | password |
 | TENANT | tenant@demo.com | password |
+
 
 
 
