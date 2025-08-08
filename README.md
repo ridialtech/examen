@@ -20,10 +20,38 @@ Au démarrage, trois comptes sont créés automatiquement :
 | TENANT | tenant@demo.com | password |
 
 
-## Tests
-Les tests peuvent être lancés avec :
+## Migrations de base de données
+Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db/migration` (ex. `V1__init.sql`). Les migrations sont exécutées automatiquement au démarrage de l’application. Pour les lancer manuellement :
+```bash
+./mvnw -Dflyway.url=jdbc:postgresql://localhost:5432/immobilier \
+       -Dflyway.user=postgres \
+       -Dflyway.password=root \
+       flyway:migrate
+```
+
+## Lancement de l’application
+```bash
+# démarrage en mode développement
+./mvnw spring-boot:run
+
+# ou création du JAR exécutable
+./mvnw clean package
+java -jar target/diti4_examen_java-0.0.1-SNAPSHOT.jar
+```
+
+
 ```bash
 ./mvnw test
 ```
 
-_Note : dans un environnement sans accès Internet, Maven peut échouer à télécharger les dépendances._
+
+
+## Structure du projet
+- `model/` : entités JPA (Immeuble, UniteLocation, Locataire, Contrat, Paiement, Utilisateur)
+- `repository/` : interfaces Spring Data
+- `service/` et `service/impl/` : logique métier
+- `controller/` : API REST et pages MVC
+- `templates/` : vues Thymeleaf et composants Bootstrap
+
+## Licence
+Projet académique à but pédagogique.
