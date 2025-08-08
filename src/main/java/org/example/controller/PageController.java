@@ -28,6 +28,7 @@ public class PageController {
         this.locataireService = locataireService;
         this.contratService = contratService;
         this.paiementService = paiementService;
+
     }
 
     @GetMapping("/")
@@ -64,4 +65,5 @@ public class PageController {
         model.addAttribute("paiements", paiementService.findAll());
         return "paiements";
     }
+
 }
