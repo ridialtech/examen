@@ -19,14 +19,12 @@ spring.datasource.password=postgres
 ```
 Adaptez ces valeurs à votre environnement (variables d’environnement ou fichier `application.properties`).
 
-Par défaut, l’application démarre sur le port **8080**.
-
 ## Migrations de base de données
 Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db/migration` (ex. `V1__init.sql`). Les migrations sont exécutées automatiquement au démarrage de l’application. Pour les lancer manuellement :
 ```bash
 ./mvnw -Dflyway.url=jdbc:postgresql://localhost:5432/immobilier \
        -Dflyway.user=postgres \
-       -Dflyway.password=postgres \
+       -Dflyway.password=root \
        flyway:migrate
 ```
 
@@ -39,17 +37,6 @@ Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db
 ./mvnw clean package
 java -jar target/diti4_examen_java-0.0.1-SNAPSHOT.jar
 ```
-
-## Comptes par défaut
-Lors du démarrage, trois comptes sont créés automatiquement :
-
-| Rôle          | Email                | Mot de passe |
-|---------------|----------------------|--------------|
-| Administrateur| `admin@local`        | `admin`      |
-| Propriétaire  | `proprietaire@local` | `proprietaire`|
-| Locataire     | `locataire@local`    | `locataire`  |
-
-Après authentification, vous êtes redirigé vers le tableau de bord principal.
 
 ## Tests
 Les tests peuvent être exécutés avec :

@@ -28,16 +28,12 @@ public class PageController {
         this.locataireService = locataireService;
         this.contratService = contratService;
         this.paiementService = paiementService;
+
     }
 
     @GetMapping("/")
-    public String dashboard(Model model) {
-        model.addAttribute("immeublesCount", immeubleService.findAll().size());
-        model.addAttribute("unitesCount", uniteLocationService.findAll().size());
-        model.addAttribute("locatairesCount", locataireService.findAll().size());
-        model.addAttribute("contratsCount", contratService.findAll().size());
-        model.addAttribute("paiementsCount", paiementService.findAll().size());
-        return "dashboard";
+    public String index() {
+        return "index";
     }
 
     @GetMapping("/immeubles")
@@ -69,4 +65,5 @@ public class PageController {
         model.addAttribute("paiements", paiementService.findAll());
         return "paiements";
     }
+
 }

@@ -21,6 +21,7 @@ public class AuthPageController {
         return "login";
     }
 
+
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("utilisateur", new Utilisateur());
@@ -30,6 +31,6 @@ public class AuthPageController {
     @PostMapping("/register")
     public String register(@ModelAttribute Utilisateur utilisateur) {
         utilisateurService.register(utilisateur);
-        return "redirect:/login";
+        return "redirect:/";
     }
 }

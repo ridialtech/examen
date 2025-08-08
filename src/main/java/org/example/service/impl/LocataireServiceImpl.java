@@ -26,11 +26,6 @@ public class LocataireServiceImpl implements LocataireService {
     }
 
     @Override
-    public Locataire findByEmail(String email) {
-        return repository.findByEmail(email).orElse(null);
-    }
-
-    @Override
     public Locataire save(Locataire locataire) {
         return repository.save(locataire);
     }
