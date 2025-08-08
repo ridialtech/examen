@@ -9,7 +9,8 @@ Ce dépôt contient le squelette d’une application Spring Boot destinée à la
    ```bash
    ./mvnw spring-boot:run
    ```
-4. L’application démarre sur [http://localhost:8080](http://localhost:8080).
+4. L’application démarre sur [http://localhost:8080](http://localhost:8080) et affiche le tableau de bord.
+
 ## Comptes par défaut
 Au démarrage, trois comptes sont créés automatiquement :
 
@@ -18,6 +19,7 @@ Au démarrage, trois comptes sont créés automatiquement :
 | ADMIN | admin@demo.com | password |
 | OWNER | owner@demo.com | password |
 | TENANT | tenant@demo.com | password |
+
 
 
 ## Migrations de base de données
@@ -43,7 +45,6 @@ java -jar target/diti4_examen_java-0.0.1-SNAPSHOT.jar
 ```bash
 ./mvnw test
 ```
-
 
 
 ## Structure du projet
