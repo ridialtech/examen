@@ -1,24 +1,24 @@
+# Application de Gestion des Locations d’Immeubles
 
-# Application Web de Gestion des Locations d’Immeubles
+Ce dépôt contient le squelette d’une application Spring Boot destinée à la gestion des locations d’immeubles.
 
-## Aperçu
-Cette application Spring Boot permet aux propriétaires, locataires et administrateurs de gérer l’ensemble du cycle de location d’un immeuble : création des bâtiments et des unités, recherche d’offres, contrats, paiements et relances automatiques. L’interface utilisateur est basée sur Thymeleaf et Bootstrap.
+## Lancer l’application
+1. Assurez-vous d’avoir **JDK 17** et **Maven** installés.
+2. Configurez une base de données PostgreSQL accessible via `jdbc:postgresql://localhost:5432/immobilier` avec l’utilisateur `postgres`/`postgres`.
+3. Exécutez :
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+4. L’application démarre sur [http://localhost:8080](http://localhost:8080).
+## Comptes par défaut
+Au démarrage, trois comptes sont créés automatiquement :
 
-## Prérequis
-- **JDK 21**
-- **Maven** (le wrapper `mvnw` est fourni)
-- **PostgreSQL**
+| Rôle | Email | Mot de passe |
+|------|------------------|--------------|
+| ADMIN | admin@demo.com | password |
+| OWNER | owner@demo.com | password |
+| TENANT | tenant@demo.com | password |
 
-Créez au préalable une base de données nommée `immobilier` et ajustez les paramètres de connexion si nécessaire.
-
-## Configuration
-Les propriétés par défaut se trouvent dans [`src/main/resources/application.properties`](src/main/resources/application.properties) :
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/immobilier
-spring.datasource.username=postgres
-spring.datasource.password=postgres
-```
-Adaptez ces valeurs à votre environnement (variables d’environnement ou fichier `application.properties`).
 
 ## Migrations de base de données
 Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db/migration` (ex. `V1__init.sql`). Les migrations sont exécutées automatiquement au démarrage de l’application. Pour les lancer manuellement :
@@ -39,11 +39,11 @@ Le projet utilise **Flyway**. Placez vos scripts SQL dans `src/main/resources/db
 java -jar target/diti4_examen_java-0.0.1-SNAPSHOT.jar
 ```
 
-## Tests
-Les tests peuvent être exécutés avec :
+
 ```bash
 ./mvnw test
 ```
+
 
 
 ## Structure du projet
