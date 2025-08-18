@@ -7,6 +7,9 @@ import org.example.repository.ContratRepository;
 import org.example.service.ContratService;
 import org.example.service.LocataireService;
 import org.example.service.UniteLocationService;
+import org.example.diti4_examen_java.model.User;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,13 +22,16 @@ public class ContratServiceImpl implements ContratService {
     private final ContratRepository repository;
     private final LocataireService locataireService;
     private final UniteLocationService uniteLocationService;
+    private final JavaMailSender mailSender;
 
-    public ContratServiceImpl(ContratRepository repository, 
+    public ContratServiceImpl(ContratRepository repository,
                              LocataireService locataireService,
-                             UniteLocationService uniteLocationService) {
+                             UniteLocationService uniteLocationService,
+                             JavaMailSender mailSender) {
         this.repository = repository;
         this.locataireService = locataireService;
         this.uniteLocationService = uniteLocationService;
+        this.mailSender = mailSender;
     }
 
     @Override
@@ -121,6 +127,9 @@ public class ContratServiceImpl implements ContratService {
         unite.setStatut("occupe");
         uniteLocationService.save(unite);
 
+        // Envoyer le contrat par e-mail aux deux parties
+        sendContractEmails(contrat);
+
         return contrat;
     }
 
@@ -207,5 +216,42 @@ public class ContratServiceImpl implements ContratService {
         return contratsActifs.stream()
                 .mapToDouble(Contrat::getMontant)
                 .sum();
+    }
+
+    private void sendContractEmails(Contrat contrat) {
+        Locataire locataire = contrat.getLocataire();
+        if (locataire != null && locataire.getEmail() != null) {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(locataire.getEmail());
+            message.setSubject("Nouveau contrat de location");
+            String uniteInfo = contrat.getUniteLocation() != null ? contrat.getUniteLocation().getNumero() : "unité";
+            String immeubleNom = (contrat.getUniteLocation() != null && contrat.getUniteLocation().getImmeuble() != null)
+                    ? contrat.getUniteLocation().getImmeuble().getNom() : "immeuble";
+            message.setText("Bonjour " + locataire.getNom() + ",\n\n" +
+                    "Un nouveau contrat a été créé pour l'unité " + uniteInfo +
+                    " de l'immeuble " + immeubleNom + ".\n" +
+                    "Période: " + contrat.getDateDebut() + " au " + contrat.getDateFin() + ".\n" +
+                    "Montant: " + contrat.getMontant() + "€.\n\n" +
+                    "Cordialement,\nAdministration");
+            mailSender.send(message);
+        }
+
+        UniteLocation unite = contrat.getUniteLocation();
+        if (unite != null && unite.getImmeuble() != null) {
+            User owner = unite.getImmeuble().getOwner();
+            if (owner != null && owner.getEmail() != null) {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setTo(owner.getEmail());
+                message.setSubject("Nouveau contrat pour votre propriété");
+                message.setText("Bonjour " + owner.getFullName() + ",\n\n" +
+                        "Un nouveau contrat a été signé pour l'unité " + unite.getNumero() +
+                        " de l'immeuble " + unite.getImmeuble().getNom() + ".\n" +
+                        "Locataire: " + (locataire != null ? locataire.getNom() : "") + ".\n" +
+                        "Période: " + contrat.getDateDebut() + " au " + contrat.getDateFin() + ".\n" +
+                        "Montant: " + contrat.getMontant() + "€.\n\n" +
+                        "Cordialement,\nAdministration");
+                mailSender.send(message);
+            }
+        }
     }
 }

@@ -101,12 +101,19 @@
                             </div>
                             <div class="card-footer">
                                 <div class="btn-group w-100" role="group">
-                                    <a th:href="@{/locations/unite/{id}/details(id=${unite.id})}" 
+                                    <a th:href="@{/locations/unite/{id}/details(id=${unite.id})}"
                                        class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-eye"></i> Détails
                                     </a>
+                                    <span sec:authorize="hasRole('TENANT')">
+                                        <form th:action="@{/locations/unite/{id}/demande(id=${unite.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-key"></i> Demander
+                                            </button>
+                                        </form>
+                                    </span>
                                     <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
-                                        <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}" 
+                                        <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}"
                                            class="btn btn-success btn-sm">
                                             <i class="fas fa-key"></i> Louer
                                         </a>
