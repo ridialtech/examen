@@ -15,8 +15,8 @@
                 <h1 class="mb-4">
                     <i class="fas fa-home"></i>
                     <span th:if="${userRole?.name() == 'ADMIN'}">Gestion des Locations - Administration</span>
-                    <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Mes Propriétés en Location</span>
-                    <span th:if="${userRole?.name() == 'LOCATAIRE'}">Recherche de Logements</span>
+                    <span th:if="${userRole?.name() == 'OWNER'}">Mes Propriétés en Location</span>
+                    <span th:if="${userRole?.name() == 'TENANT'}">Recherche de Logements</span>
                 </h1>
             </div>
         </div>
@@ -70,7 +70,7 @@
             <div class="col-12">
                 <h3 class="mb-3">
                     <i class="fas fa-building"></i> 
-                    <span th:text="${userRole?.name() == 'PROPRIETAIRE' ? 'Mes Unités Disponibles' : 'Logements Disponibles'}"></span>
+                    <span th:text="${userRole?.name() == 'OWNER' ? 'Mes Unités Disponibles' : 'Logements Disponibles'}"></span>
                     <span class="badge bg-success" th:text="${unitesDisponibles.size()}"></span>
                 </h3>
                 
@@ -101,12 +101,19 @@
                             </div>
                             <div class="card-footer">
                                 <div class="btn-group w-100" role="group">
-                                    <a th:href="@{/locations/unite/{id}/details(id=${unite.id})}" 
+                                    <a th:href="@{/locations/unite/{id}/details(id=${unite.id})}"
                                        class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-eye"></i> Détails
                                     </a>
+                                    <span sec:authorize="hasRole('TENANT')">
+                                        <form th:action="@{/locations/unite/{id}/demande(id=${unite.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-key"></i> Demander
+                                            </button>
+                                        </form>
+                                    </span>
                                     <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
-                                        <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}" 
+                                        <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}"
                                            class="btn btn-success btn-sm">
                                             <i class="fas fa-key"></i> Louer
                                         </a>
@@ -125,8 +132,8 @@
                 <h3 class="mb-3">
                     <i class="fas fa-file-contract"></i>
                     <span th:if="${userRole?.name() == 'ADMIN'}">Tous les Contrats</span>
-                    <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Mes Contrats de Location</span>
-                    <span th:if="${userRole?.name() == 'LOCATAIRE'}">Mes Contrats</span>
+                    <span th:if="${userRole?.name() == 'OWNER'}">Mes Contrats de Location</span>
+                    <span th:if="${userRole?.name() == 'TENANT'}">Mes Contrats</span>
                     <span class="badge bg-primary" th:text="${contrats.size()}"></span>
                 </h3>
 
@@ -208,12 +215,12 @@
                     <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
                     <h4 class="text-muted">
                         <span th:if="${userRole?.name() == 'ADMIN'}">Aucun contrat dans le système</span>
-                        <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Vous n'avez aucun contrat de location</span>
-                        <span th:if="${userRole?.name() == 'LOCATAIRE'}">Vous n'avez aucun contrat actif</span>
+                        <span th:if="${userRole?.name() == 'OWNER'}">Vous n'avez aucun contrat de location</span>
+                        <span th:if="${userRole?.name() == 'TENANT'}">Vous n'avez aucun contrat actif</span>
                     </h4>
                     <p class="text-muted">
-                        <span th:if="${userRole?.name() != 'LOCATAIRE'}">Commencez par louer une unité disponible.</span>
-                        <span th:if="${userRole?.name() == 'LOCATAIRE'}">Recherchez un logement qui vous convient.</span>
+                        <span th:if="${userRole?.name() != 'TENANT'}">Commencez par louer une unité disponible.</span>
+                        <span th:if="${userRole?.name() == 'TENANT'}">Recherchez un logement qui vous convient.</span>
                     </p>
                 </div>
             </div>

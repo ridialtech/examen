@@ -147,10 +147,11 @@
                                     </a>
                                 </span>
                                 <span sec:authorize="hasRole('TENANT')">
-                                    <button class="btn btn-primary btn-sm" 
-                                            onclick="alert('Contactez le propriétaire pour une visite!')">
-                                        <i class="fas fa-phone"></i> Contact
-                                    </button>
+                                    <form th:action="@{/locations/unite/{id}/demande(id=${unite.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-key"></i> Demander
+                                        </button>
+                                    </form>
                                 </span>
                             </div>
                         </div>
