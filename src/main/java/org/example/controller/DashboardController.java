@@ -26,6 +26,7 @@ public class DashboardController {
     private final LocationRequestService locationRequestService;
     private final UserRepository userRepository;
 
+
     public DashboardController(ImmeubleService immeubleService,
                              UniteLocationService uniteLocationService,
                              ContratService contratService,
@@ -34,6 +35,7 @@ public class DashboardController {
                              OwnerService ownerService,
                              LocationRequestService locationRequestService,
                              UserRepository userRepository) {
+
         this.immeubleService = immeubleService;
         this.uniteLocationService = uniteLocationService;
         this.contratService = contratService;
@@ -42,6 +44,7 @@ public class DashboardController {
         this.ownerService = ownerService;
         this.locationRequestService = locationRequestService;
         this.userRepository = userRepository;
+
     }
 
     @GetMapping("/dashboard")
@@ -97,6 +100,8 @@ public class DashboardController {
             // Portfolio overview with advanced analytics
             OwnerService.PortfolioSummary portfolio = ownerService.getPortfolioSummary(owner);
             model.addAttribute("portfolioSummary", portfolio);
+
+            model.addAttribute("ownerRequests", locationRequestService.findPendingByOwner(owner.getId()));
             
             // Key performance metrics
             OwnerService.OccupancyMetrics occupancy = ownerService.getOccupancyMetrics(owner);
