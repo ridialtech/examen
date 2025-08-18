@@ -8,6 +8,7 @@ import org.example.service.ContratService;
 import org.example.service.LocataireService;
 import org.example.service.UniteLocationService;
 import org.example.service.UtilisateurService;
+import org.example.service.LocationRequestService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -27,15 +28,18 @@ public class LocationController {
     private final LocataireService locataireService;
     private final UniteLocationService uniteLocationService;
     private final UtilisateurService utilisateurService;
+    private final LocationRequestService locationRequestService;
 
     public LocationController(ContratService contratService,
                              LocataireService locataireService,
                              UniteLocationService uniteLocationService,
-                             UtilisateurService utilisateurService) {
+                             UtilisateurService utilisateurService,
+                             LocationRequestService locationRequestService) {
         this.contratService = contratService;
         this.locataireService = locataireService;
         this.uniteLocationService = uniteLocationService;
         this.utilisateurService = utilisateurService;
+        this.locationRequestService = locationRequestService;
     }
 
     @GetMapping("/")
@@ -157,6 +161,39 @@ public class LocationController {
         model.addAttribute("locataires", locataireService.findAll());
         
         return "locations/louer";
+    }
+
+    @PostMapping("/unite/{id}/demande")
+    @PreAuthorize("hasRole('TENANT')")
+    public String demanderLocation(@PathVariable Long id,
+                                   @AuthenticationPrincipal UserDetails userDetails,
+                                   RedirectAttributes redirectAttributes) {
+        Utilisateur user = utilisateurService.findByEmail(userDetails.getUsername());
+        Locataire locataire = locataireService.findByEmail(user.getEmail());
+        UniteLocation unite = uniteLocationService.findById(id);
+        if (locataire == null || unite == null || !"disponible".equals(unite.getStatut())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unité non disponible");
+            return "redirect:/locations/";
+        }
+        locationRequestService.createRequest(locataire.getId(), id);
+        redirectAttributes.addFlashAttribute("successMessage", "Demande envoyée à l'administration");
+        return "redirect:/locations/";
+    }
+
+    @PostMapping("/demande/{id}/approuver")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String approuverDemande(@PathVariable Long id,
+                                   @RequestParam LocalDate dateDebut,
+                                   @RequestParam LocalDate dateFin,
+                                   @RequestParam double montant,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            locationRequestService.approveRequest(id, dateDebut, dateFin, montant);
+            redirectAttributes.addFlashAttribute("successMessage", "Demande approuvée et contrat créé");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/dashboard";
     }
 
     @PostMapping("/contrat/{id}/renouveler")
