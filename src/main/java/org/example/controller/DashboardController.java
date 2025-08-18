@@ -24,6 +24,7 @@ public class DashboardController {
     private final LocataireService locataireService;
     private final OwnerService ownerService;
     private final UtilisateurService utilisateurService;
+    private final LocationRequestService locationRequestService;
 
     public DashboardController(ImmeubleService immeubleService,
                              UniteLocationService uniteLocationService,
@@ -31,7 +32,8 @@ public class DashboardController {
                              PaiementService paiementService,
                              LocataireService locataireService,
                              OwnerService ownerService,
-                             UtilisateurService utilisateurService) {
+                             UtilisateurService utilisateurService,
+                             LocationRequestService locationRequestService) {
         this.immeubleService = immeubleService;
         this.uniteLocationService = uniteLocationService;
         this.contratService = contratService;
@@ -39,6 +41,7 @@ public class DashboardController {
         this.locataireService = locataireService;
         this.ownerService = ownerService;
         this.utilisateurService = utilisateurService;
+        this.locationRequestService = locationRequestService;
     }
 
     @GetMapping("/dashboard")
@@ -75,7 +78,9 @@ public class DashboardController {
         // Revenus et analytics avancés
         model.addAttribute("revenusMensuels", calculateMonthlyRevenue());
         model.addAttribute("tauxOccupation", calculateOccupancyRate());
-        
+
+        model.addAttribute("pendingRequests", locationRequestService.findPending());
+
         return "dashboard/admin-dashboard";
     }
     
@@ -90,6 +95,8 @@ public class DashboardController {
             // Portfolio overview with advanced analytics
             OwnerService.PortfolioSummary portfolio = ownerService.getPortfolioSummary(owner);
             model.addAttribute("portfolioSummary", portfolio);
+
+            model.addAttribute("ownerRequests", locationRequestService.findPendingByOwner(owner.getId()));
             
             // Key performance metrics
             OwnerService.OccupancyMetrics occupancy = ownerService.getOccupancyMetrics(owner);

@@ -37,6 +37,15 @@ public class UniteLocationServiceImpl implements UniteLocationService {
 
     @Override
     public List<UniteLocation> search(Double minLoyer, Double maxLoyer, Integer pieces, String adresse, String statut) {
-        return repository.search(minLoyer, maxLoyer, pieces, adresse, statut);
+        List<UniteLocation> results = repository.search(minLoyer, maxLoyer, pieces, statut);
+        if (adresse != null && !adresse.isBlank()) {
+            String lowerAdresse = adresse.toLowerCase();
+            results = results.stream()
+                    .filter(u -> u.getImmeuble() != null &&
+                                 u.getImmeuble().getAdresse() != null &&
+                                 u.getImmeuble().getAdresse().toLowerCase().contains(lowerAdresse))
+                    .toList();
+        }
+        return results;
     }
 }
