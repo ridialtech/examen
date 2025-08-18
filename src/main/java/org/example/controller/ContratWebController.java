@@ -34,19 +34,29 @@ public class ContratWebController {
 
     @GetMapping("/new")
     @PreAuthorize("hasRole('ADMIN')")
-    public String showAddForm(Model model) {
-        model.addAttribute("contrat", new Contrat());
-        
-        // Récupérer les locataires disponibles
+    public String showAddForm(@RequestParam(required = false) Long locataireId,
+                              @RequestParam(required = false) Long uniteId,
+                              Model model) {
+        Contrat contrat = new Contrat();
+        if (locataireId != null) {
+            Locataire locataire = locataireService.findById(locataireId);
+            contrat.setLocataire(locataire);
+        }
+        if (uniteId != null) {
+            UniteLocation unite = uniteLocationService.findById(uniteId);
+            contrat.setUniteLocation(unite);
+        }
+        model.addAttribute("contrat", contrat);
+
+
         List<Locataire> locataires = locataireService.findAll();
         model.addAttribute("locataires", locataires);
-        
-        // Récupérer les unités disponibles (non occupées)
+
         List<UniteLocation> unitesDisponibles = uniteLocationService.findAll().stream()
-            .filter(unite -> "disponible".equals(unite.getStatut()))
+            .filter(unite -> "disponible".equals(unite.getStatut()) || (uniteId != null && unite.getId().equals(uniteId)))
             .toList();
         model.addAttribute("unites", unitesDisponibles);
-        
+
         return "contrats/add";
     }
 
