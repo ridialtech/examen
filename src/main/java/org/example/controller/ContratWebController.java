@@ -48,6 +48,7 @@ public class ContratWebController {
         }
         model.addAttribute("contrat", contrat);
 
+
         List<Locataire> locataires = locataireService.findAll();
         model.addAttribute("locataires", locataires);
 
