@@ -207,7 +207,7 @@
         
         <!-- Vue d'ensemble financière avancée -->
         <div class="row g-4 mb-5">
-            <div class="col-lg-6">
+            <div class="col-12">
                 <div class="card h-100">
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
@@ -270,70 +270,6 @@
                 </div>
             </div>
             
-            <div class="col-lg-6">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">
-                                <i class="bi bi-speedometer2 text-info me-2"></i>
-                                Indicateurs Clés de Performance
-                            </h5>
-                            <a href="/owner/portfolio" class="btn btn-sm btn-outline-info">
-                                <i class="bi bi-pie-chart me-1"></i>Analytics
-                            </a>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <!-- Taux d'occupation -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span>Taux d'occupation</span>
-                            <span class="fw-bold text-success" th:text="${occupancyMetrics?.currentOccupancyRate != null ? #numbers.formatDecimal(occupancyMetrics.currentOccupancyRate, 1, 1) + '%' : '0%'}">0%</span>
-                        </div>
-                        <div class="progress mb-4" style="height: 8px;">
-                            <div class="progress-bar bg-success" 
-                                 th:style="'width: ' + ${occupancyMetrics?.currentOccupancyRate ?: 0} + '%'"></div>
-                        </div>
-                        
-                        <!-- ROI moyen -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span>Rentabilité moyenne (ROI)</span>
-                            <span class="fw-bold text-primary" th:text="${#numbers.formatDecimal(averageROI ?: 0, 1, 1)} + '%'">0%</span>
-                        </div>
-                        <div class="progress mb-4" style="height: 8px;">
-                            <div class="progress-bar bg-primary" 
-                                 th:style="'width: ' + ${(averageROI ?: 0) * 10} + '%'"></div>
-                        </div>
-                        
-                        <!-- Taux de collecte -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span>Taux de collecte des paiements</span>
-                            <span class="fw-bold text-warning" th:text="${paymentMetrics?.collectionRate != null ? #numbers.formatDecimal(paymentMetrics.collectionRate, 1, 1) + '%' : '0%'}">0%</span>
-                        </div>
-                        <div class="progress mb-4" style="height: 8px;">
-                            <div class="progress-bar bg-warning" 
-                                 th:style="'width: ' + ${paymentMetrics?.collectionRate ?: 0} + '%'"></div>
-                        </div>
-                        
-                        <!-- Délai de paiement moyen -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span>Délai paiement moyen</span>
-                            <span class="fw-bold text-info" th:text="${paymentMetrics?.averagePaymentDelay != null ? paymentMetrics.averagePaymentDelay + ' jours' : '0 jours'}">0 jours</span>
-                        </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-info" 
-                                 th:style="'width: ' + ${100 - (paymentMetrics?.averagePaymentDelay ?: 0) * 3} + '%'"></div>
-                        </div>
-                        
-                        <!-- Maintenance en attente -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
-                            <span>Demandes de maintenance</span>
-                            <span class="fw-bold" 
-                                  th:classappend="${maintenanceMetrics?.pendingRequests > 5 ? 'text-danger' : (maintenanceMetrics?.pendingRequests > 2 ? 'text-warning' : 'text-success')}"
-                                  th:text="${maintenanceMetrics?.pendingRequests ?: 0} + ' en attente'">0 en attente</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Propriétés à louer (Loi de l'action immédiate) -->
