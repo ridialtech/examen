@@ -94,9 +94,34 @@
         </div>
     </section>
 
-    <div class="container my-5">
-        
-        <!-- Alertes et Actions Prioritaires -->
+      <div class="container my-5">
+
+          <!-- Demandes de location -->
+          <div class="row g-4 mb-5">
+              <div class="col-lg-4">
+                  <div class="card h-100">
+                      <div class="card-header">
+                          <h5 class="mb-0">
+                              <i class="bi bi-clipboard-check text-primary me-2"></i>
+                              Demandes de location
+                          </h5>
+                      </div>
+                      <div class="card-body" th:if="${ownerRequests != null && !ownerRequests.isEmpty()}">
+                          <div class="d-flex align-items-center mb-3 p-3 bg-light rounded" th:each="req : ${ownerRequests}">
+                              <div class="flex-grow-1">
+                                  <h6 class="mb-1" th:text="${req.uniteLocation.numero}">U1</h6>
+                                  <small class="text-muted" th:text="${req.locataire.nom}">Locataire</small>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="card-body text-center" th:if="${ownerRequests == null || ownerRequests.isEmpty()}">
+                          <p class="text-muted mb-0">Aucune demande en attente</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <!-- Alertes et Actions Prioritaires -->
         <div class="row g-4 mb-5" th:if="${urgentMaintenance != null && !urgentMaintenance.isEmpty() || overduePayments != null && !overduePayments.isEmpty() || expiringContracts != null && !expiringContracts.isEmpty()}">
             <div class="col-12">
                 <div class="card border-warning">
