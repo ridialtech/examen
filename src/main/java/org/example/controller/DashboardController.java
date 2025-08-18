@@ -2,7 +2,7 @@ package org.example.controller;
 
 import org.example.service.*;
 import org.example.diti4_examen_java.model.User;
-import org.example.model.Utilisateur;
+import org.example.diti4_examen_java.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Optional;
+import java.util.Collections;
 
 @Controller
 public class DashboardController {
@@ -23,7 +23,8 @@ public class DashboardController {
     private final PaiementService paiementService;
     private final LocataireService locataireService;
     private final OwnerService ownerService;
-    private final UtilisateurService utilisateurService;
+    private final LocationRequestService locationRequestService;
+    private final UserRepository userRepository;
 
     public DashboardController(ImmeubleService immeubleService,
                              UniteLocationService uniteLocationService,
@@ -31,14 +32,16 @@ public class DashboardController {
                              PaiementService paiementService,
                              LocataireService locataireService,
                              OwnerService ownerService,
-                             UtilisateurService utilisateurService) {
+                             LocationRequestService locationRequestService,
+                             UserRepository userRepository) {
         this.immeubleService = immeubleService;
         this.uniteLocationService = uniteLocationService;
         this.contratService = contratService;
         this.paiementService = paiementService;
         this.locataireService = locataireService;
         this.ownerService = ownerService;
-        this.utilisateurService = utilisateurService;
+        this.locationRequestService = locationRequestService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/dashboard")
@@ -75,7 +78,9 @@ public class DashboardController {
         // Revenus et analytics avancés
         model.addAttribute("revenusMensuels", calculateMonthlyRevenue());
         model.addAttribute("tauxOccupation", calculateOccupancyRate());
-        
+
+        model.addAttribute("pendingRequests", locationRequestService.findPending());
+
         return "dashboard/admin-dashboard";
     }
     
@@ -85,7 +90,9 @@ public class DashboardController {
         model.addAttribute("dashboardType", "owner");
         
         User owner = getCurrentOwnerUser();
-        
+        model.addAttribute("ownerRequests",
+                owner != null ? locationRequestService.findPendingByOwner(owner.getId()) : Collections.emptyList());
+
         if (owner != null) {
             // Portfolio overview with advanced analytics
             OwnerService.PortfolioSummary portfolio = ownerService.getPortfolioSummary(owner);
@@ -209,21 +216,10 @@ public class DashboardController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             String email = auth.getName();
-            
-            Utilisateur utilisateur = utilisateurService.findByEmail(email);
-            if (utilisateur != null) {
-                // Convert Utilisateur to User - this is a temporary solution
-                User user = new User();
-                user.setId(utilisateur.getId());
-                user.setEmail(utilisateur.getEmail());
-                // user.setFirstName(utilisateur.getNom()); // Method doesn't exist
-                // user.setLastName(utilisateur.getPrenom()); // Method doesn't exist
-                return user;
-            }
+            return userRepository.findByEmail(email).orElse(null);
         } catch (Exception e) {
-            // Log the error and return null to fallback to original implementation
             System.err.println("Error getting current owner user: " + e.getMessage());
+            return null;
         }
-        return null;
     }
 }

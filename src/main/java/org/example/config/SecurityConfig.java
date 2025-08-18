@@ -34,7 +34,7 @@ public class SecurityConfig {
                 .requestMatchers("/immeubles/**", "/unites/**", "/contrats/**", "/paiements/**").hasAnyRole("ADMIN", "OWNER")
                 
                 // Locataire: accès restreint à ses données (loi de la confidentialité)
-                .requestMatchers("/tenant/**", "/my-contracts", "/my-payments").hasAnyRole("ADMIN", "OWNER", "TENANT")
+                .requestMatchers("/tenant/**", "/locations/mes-contrats", "/my-payments").hasAnyRole("ADMIN", "OWNER", "TENANT")
                 
                 // Autres pages nécessitent une authentification
                 .anyRequest().authenticated())

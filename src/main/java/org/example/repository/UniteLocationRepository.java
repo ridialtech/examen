@@ -13,12 +13,10 @@ public interface UniteLocationRepository extends JpaRepository<UniteLocation, Lo
            "(:minLoyer IS NULL OR u.loyer >= :minLoyer) AND " +
            "(:maxLoyer IS NULL OR u.loyer <= :maxLoyer) AND " +
            "(:pieces IS NULL OR u.pieces = :pieces) AND " +
-           "(:adresse IS NULL OR LOWER(u.immeuble.adresse) LIKE LOWER(CONCAT('%', :adresse, '%'))) AND " +
            "(:statut IS NULL OR u.statut = :statut)")
     List<UniteLocation> search(@Param("minLoyer") Double minLoyer,
                                @Param("maxLoyer") Double maxLoyer,
                                @Param("pieces") Integer pieces,
-                               @Param("adresse") String adresse,
                                @Param("statut") String statut);
 
 }
