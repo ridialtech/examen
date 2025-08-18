@@ -9,4 +9,5 @@ public interface LocationRequestRepository extends JpaRepository<LocationRequest
     List<LocationRequest> findByStatut(String statut);
 
     List<LocationRequest> findByUniteLocation_Immeuble_Owner_IdAndStatut(Long ownerId, String statut);
+
 }
