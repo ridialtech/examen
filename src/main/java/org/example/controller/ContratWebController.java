@@ -33,7 +33,7 @@ public class ContratWebController {
     }
 
     @GetMapping("/new")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showAddForm(Model model) {
         model.addAttribute("contrat", new Contrat());
         
@@ -51,7 +51,7 @@ public class ContratWebController {
     }
 
     @PostMapping("/save")
-    @PreAuthorize("hasAnyRole('ADMIN', 'OWNER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String saveContrat(@ModelAttribute Contrat contrat,
                              @RequestParam Long locataireId,
                              @RequestParam Long uniteId,
