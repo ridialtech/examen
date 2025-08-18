@@ -41,7 +41,8 @@ public class LocationRequestServiceImpl implements LocationRequestService {
         request.setLocataire(locataire);
         request.setUniteLocation(unite);
         request.setStatut("EN_ATTENTE");
-        return repository.save(request);
+        return repository.saveAndFlush(request);
+
     }
 
     @Override
@@ -50,6 +51,12 @@ public class LocationRequestServiceImpl implements LocationRequestService {
     }
 
     @Override
+    public List<LocationRequest> findPendingByOwner(Long ownerId) {
+        return repository.findByUniteLocation_Immeuble_Owner_IdAndStatut(ownerId, "EN_ATTENTE");
+    }
+
+    @Override
+
     public LocationRequest approveRequest(Long requestId, LocalDate dateDebut, LocalDate dateFin, double montant) {
         LocationRequest request = repository.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Demande introuvable"));

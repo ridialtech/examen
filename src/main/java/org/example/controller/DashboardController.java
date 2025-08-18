@@ -95,6 +95,8 @@ public class DashboardController {
             // Portfolio overview with advanced analytics
             OwnerService.PortfolioSummary portfolio = ownerService.getPortfolioSummary(owner);
             model.addAttribute("portfolioSummary", portfolio);
+
+            model.addAttribute("ownerRequests", locationRequestService.findPendingByOwner(owner.getId()));
             
             // Key performance metrics
             OwnerService.OccupancyMetrics occupancy = ownerService.getOccupancyMetrics(owner);
