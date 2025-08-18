@@ -42,7 +42,6 @@ public class LocationRequestServiceImpl implements LocationRequestService {
         request.setUniteLocation(unite);
         request.setStatut("EN_ATTENTE");
         return repository.saveAndFlush(request);
-
     }
 
     @Override
@@ -56,7 +55,6 @@ public class LocationRequestServiceImpl implements LocationRequestService {
     }
 
     @Override
-
     public LocationRequest approveRequest(Long requestId, LocalDate dateDebut, LocalDate dateFin, double montant) {
         LocationRequest request = repository.findById(requestId)
             .orElseThrow(() -> new IllegalArgumentException("Demande introuvable"));
