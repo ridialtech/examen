@@ -1,0 +1,404 @@
+/* ImmoGest Tenant Portal CSS - Mobile-First Design with Senegalese Cultural Elements */
+
+:root {
+    /* Senegalese Flag Colors */
+    --senegal-green: #00A651;
+    --senegal-yellow: #FECB00;
+    --senegal-red: #E31B23;
+    
+    /* Primary Colors */
+    --primary-color: #2c3e50;
+    --primary-light: #3498db;
+    --primary-dark: #1a252f;
+    
+    /* Accent Colors inspired by Senegalese culture */
+    --accent-gold: #F4A261;
+    --accent-terracotta: #E76F51;
+    --accent-warm: #E9C46A;
+    --accent-teal: #2A9D8F;
+    
+    /* Neutral Colors */
+    --white: #FFFFFF;
+    --gray-50: #F8F9FA;
+    --gray-100: #E9ECEF;
+    --gray-200: #DEE2E6;
+    --gray-300: #CED4DA;
+    --gray-400: #ADB5BD;
+    --gray-500: #6C757D;
+    --gray-600: #495057;
+    --gray-700: #343A40;
+    --gray-800: #212529;
+    
+    /* Status Colors */
+    --success: var(--senegal-green);
+    --warning: var(--senegal-yellow);
+    --danger: var(--senegal-red);
+    --info: var(--accent-teal);
+    
+    /* Spacing */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    
+    /* Border Radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    
+    /* Fonts */
+    --font-family-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family-heading: 'Georgia', 'Times New Roman', serif;
+}
+
+/* Base Styles */
+.tenant-portal {
+    font-family: var(--font-family-base);
+    background-color: var(--gray-50);
+    min-height: 100vh;
+}
+
+/* Navigation Enhancements */
+.navbar-brand {
+    font-family: var(--font-family-heading);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: var(--radius-md);
+    margin: 0 0.125rem;
+    padding: 0.5rem 0.875rem !important;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+/* Welcome Card with Senegalese Pattern */
+.welcome-card {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    border: none;
+    overflow: hidden;
+}
+
+.welcome-pattern {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='50' cy='10' r='2'/%3E%3Ccircle cx='10' cy='50' r='2'/%3E%3Ccircle cx='50' cy='50' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    opacity: 0.3;
+}
+
+/* Statistics Cards */
+.stat-card {
+    transition: all 0.3s ease;
+    border: 1px solid var(--gray-200);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Action Buttons */
+.action-btn {
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border-width: 2px;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Alert Enhancements */
+.alert-container .alert {
+    border: none;
+    border-radius: var(--radius-xl);
+    border-left: 4px solid;
+}
+
+.alert-info {
+    border-left-color: var(--info);
+    background-color: rgba(42, 157, 143, 0.1);
+}
+
+.alert-danger {
+    border-left-color: var(--danger);
+    background-color: rgba(227, 27, 35, 0.1);
+}
+
+.alert-warning {
+    border-left-color: var(--warning);
+    background-color: rgba(254, 203, 0, 0.1);
+}
+
+.alert-success {
+    border-left-color: var(--success);
+    background-color: rgba(0, 166, 81, 0.1);
+}
+
+/* Card Enhancements */
+.card {
+    border: none;
+    border-radius: var(--radius-xl);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background-color: var(--white);
+    padding: 1.25rem 1.5rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Payment Item Styling */
+.payment-item {
+    padding: 0.75rem 0;
+    transition: background-color 0.2s ease;
+}
+
+.payment-item:hover {
+    background-color: var(--gray-50);
+    border-radius: var(--radius-md);
+    margin: 0 -0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Maintenance Item Styling */
+.maintenance-item {
+    transition: background-color 0.2s ease;
+}
+
+.maintenance-item:hover {
+    background-color: var(--gray-50);
+    border-radius: var(--radius-md);
+    margin: 0 -0.5rem;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+}
+
+.badge-priority {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Responsive Design - Mobile First */
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) {
+    .stat-number {
+        font-size: 1.75rem;
+    }
+    
+    .welcome-card {
+        padding: 2rem !important;
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    .stat-card {
+        padding: 1.5rem !important;
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .action-btn {
+        padding: 1.5rem !important;
+    }
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .container-fluid {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .welcome-card {
+        padding: 3rem !important;
+    }
+    
+    .welcome-pattern {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .stat-number {
+        font-size: 2.25rem;
+    }
+    
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 1.75rem;
+    }
+}
+
+/* Senegalese Cultural Touches */
+.cultural-accent {
+    border-left: 4px solid var(--senegal-green);
+}
+
+.cultural-accent::before {
+    content: "🇸🇳";
+    font-size: 1.2em;
+    margin-right: 0.5rem;
+}
+
+/* Loading States */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    to {
+        left: 100%;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .action-btn,
+    footer {
+        display: none !important;
+    }
+    
+    .card {
+        box-shadow: none !important;
+        border: 1px solid var(--gray-300) !important;
+    }
+    
+    .welcome-card {
+        background: var(--white) !important;
+        color: var(--gray-800) !important;
+    }
+}
+
+/* Focus Styles for Accessibility */
+.btn:focus,
+.nav-link:focus,
+.card:focus {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    :root {
+        --gray-50: #FFFFFF;
+        --gray-100: #F0F0F0;
+        --primary-color: #000000;
+        --primary-light: #0066CC;
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark Mode Support (for future implementation) */
+@media (prefers-color-scheme: dark) {
+    .tenant-portal {
+        background-color: var(--gray-800);
+        color: var(--white);
+    }
+    
+    .card {
+        background-color: var(--gray-700);
+        color: var(--white);
+    }
+    
+    .stat-card {
+        background-color: var(--gray-700) !important;
+        border-color: var(--gray-600);
+    }
+}

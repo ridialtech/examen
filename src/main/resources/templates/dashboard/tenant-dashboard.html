@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Mon Espace - ImmoGest', ~{::content})}">
+<head>
+    <title>Mon Espace - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content">
+    <!-- Hero Section Locataire personnalisé -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-info text-white rounded-circle p-3 me-3">
+                            <i class="bi bi-person-heart fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Mon Espace Locataire</h1>
+                            <p class="lead mb-0" sec:authentication="name">Bienvenue dans votre espace personnel</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#contactModal">
+                            <i class="bi bi-chat-dots me-1"></i>Contact
+                        </button>
+                        <button class="btn btn-warning">
+                            <i class="bi bi-download me-1"></i>Quittances
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résumé personnel du locataire -->
+            <div class="row g-4 mt-3">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <i class="bi bi-house-check display-4 text-info"></i>
+                            <span class="badge bg-info bg-opacity-25 text-info">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </span>
+                        </div>
+                        <h3 class="fw-bold" th:text="${mesContrats != null ? mesContrats.size() : 0}">1</h3>
+                        <p class="mb-0">Mon logement actuel</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <i class="bi bi-calendar-check display-4 text-success"></i>
+                            <span class="badge bg-success bg-opacity-25 text-success">
+                                À jour
+                            </span>
+                        </div>
+                        <h3 class="fw-bold">Déc 2024</h3>
+                        <p class="mb-0">Dernier paiement</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <i class="bi bi-shield-check display-4 text-primary"></i>
+                            <span class="badge bg-primary bg-opacity-25 text-primary">
+                                Actif
+                            </span>
+                        </div>
+                        <h3 class="fw-bold">2 ans</h3>
+                        <p class="mb-0">Ancienneté</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <i class="bi bi-star-fill display-4 text-warning"></i>
+                            <span class="badge bg-warning bg-opacity-25 text-warning">
+                                Excellent
+                            </span>
+                        </div>
+                        <h3 class="fw-bold">5/5</h3>
+                        <p class="mb-0">Score locataire</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <!-- Information sur le logement actuel -->
+        <div class="row g-4 mb-5" th:if="${mesContrats != null and !mesContrats.empty}">
+            <div class="col-12">
+                <h3 class="mb-4">
+                    <i class="bi bi-house-door text-primary me-2"></i>
+                    Mon logement
+                </h3>
+            </div>
+            
+            <div th:each="contrat : ${mesContrats}" class="col-lg-6">
+                <div class="card h-100 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-building me-2"></i>
+                                <span th:text="${contrat.uniteLocation?.immeuble?.nom}">Nom Immeuble</span>
+                            </h5>
+                            <span class="badge bg-light text-primary">
+                                Unité <span th:text="${contrat.uniteLocation?.numero}">101</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <i class="bi bi-rulers text-primary"></i>
+                                    <div class="fw-bold" th:text="${contrat.uniteLocation?.surface} + ' m²'">45 m²</div>
+                                    <small class="text-muted">Surface</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <i class="bi bi-grid text-primary"></i>
+                                    <div class="fw-bold" th:text="${contrat.uniteLocation?.pieces} + ' pièces'">2 pièces</div>
+                                    <small class="text-muted">Pièces</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">Informations du contrat</h6>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Loyer mensuel:</span>
+                                <strong class="text-success" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA'">600,000 FCFA</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Début du bail:</span>
+                                <span th:text="${#temporals.format(contrat.dateDebut, 'dd/MM/yyyy')}">01/01/2023</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Fin du bail:</span>
+                                <span th:text="${#temporals.format(contrat.dateFin, 'dd/MM/yyyy')}">31/12/2025</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary">
+                                <i class="bi bi-download me-2"></i>Télécharger le bail
+                            </button>
+                            <button class="btn btn-outline-primary">
+                                <i class="bi bi-tools me-2"></i>Signaler un problème
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique des paiements -->
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-credit-card text-success me-2"></i>
+                            Mes paiements
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i>Nouveau paiement
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-download me-1"></i>Exporter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${mesPaiements != null and !mesPaiements.empty}" class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Période</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="paiement : ${mesPaiements}">
+                                        <td th:text="${#temporals.format(paiement.datePaiement, 'dd/MM/yyyy')}">01/12/2024</td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">
+                                                Décembre 2024
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-success" th:text="${#numbers.formatInteger(paiement.montant, 0, 'DEFAULT')} + ' FCFA'">600,000 FCFA</span>
+                                        </td>
+                                        <td>
+                                            <span th:class="'badge ' + (${paiement.statut == 'paye'} ? 'bg-success' : 
+                                                         ${paiement.statut == 'en_attente'} ? 'bg-warning' : 'bg-danger')"
+                                                  th:text="${paiement.statut == 'paye'} ? 'Payé' : 
+                                                           ${paiement.statut == 'en_attente'} ? 'En attente' : 'En retard'">
+                                                Payé
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-download"></i> Quittance
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- État vide si pas de paiements -->
+                        <div th:if="${mesPaiements == null or mesPaiements.empty}" class="text-center py-4">
+                            <i class="bi bi-credit-card text-muted fs-1 mb-3"></i>
+                            <h6 class="text-muted">Aucun paiement enregistré</h6>
+                            <p class="text-muted small">Vos paiements apparaîtront ici une fois effectués</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services et contacts -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-gear text-primary me-2"></i>
+                            Services disponibles
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center p-3 bg-light rounded micro-interaction">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-tools text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Maintenance</h6>
+                                        <p class="mb-0 small text-muted">Signaler un problème technique</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center p-3 bg-light rounded micro-interaction">
+                                    <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-shield-check text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Assurance</h6>
+                                        <p class="mb-0 small text-muted">Gérer mon assurance habitation</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center p-3 bg-light rounded micro-interaction">
+                                    <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-calendar-event text-info"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Rendez-vous</h6>
+                                        <p class="mb-0 small text-muted">Prendre rendez-vous avec le gestionnaire</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center p-3 bg-light rounded micro-interaction">
+                                    <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-file-text text-warning"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Documents</h6>
+                                        <p class="mb-0 small text-muted">Mes documents et attestations</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-telephone text-success me-2"></i>
+                            Contact
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">Gestionnaire</h6>
+                            <p class="mb-1 fw-bold">Marie Dupont</p>
+                            <p class="mb-1 text-muted small">
+                                <i class="bi bi-envelope me-1"></i>
+                                marie.dupont@immogest.fr
+                            </p>
+                            <p class="mb-3 text-muted small">
+                                <i class="bi bi-telephone me-1"></i>
+                                01 23 45 67 89
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">Urgences</h6>
+                            <p class="mb-1 text-danger fw-bold">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                24h/24 - 7j/7
+                            </p>
+                            <p class="mb-3 text-muted small">06 12 34 56 78</p>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#contactModal">
+                                <i class="bi bi-chat-dots me-2"></i>Envoyer un message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de contact -->
+<div class="modal fade" id="contactModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-chat-dots me-2"></i>
+                    Contacter le gestionnaire
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Sujet</label>
+                        <select class="form-select">
+                            <option>Maintenance / Réparation</option>
+                            <option>Question sur le bail</option>
+                            <option>Problème de paiement</option>
+                            <option>Autre</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" rows="4" placeholder="Décrivez votre demande..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Niveau d'urgence</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="urgence" id="normale" checked>
+                            <label class="btn btn-outline-success" for="normale">Normale</label>
+                            
+                            <input type="radio" class="btn-check" name="urgence" id="urgente">
+                            <label class="btn btn-outline-warning" for="urgente">Urgente</label>
+                            
+                            <input type="radio" class="btn-check" name="urgence" id="critique">
+                            <label class="btn btn-outline-danger" for="critique">Critique</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="bi bi-send me-2"></i>Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styles spécifiques au dashboard locataire */
+    .stat-card {
+        background: var(--white);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        color: var(--dark-color);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(17, 119, 255, 0.15);
+    }
+    
+    .stat-card h3, .stat-card p {
+        color: var(--dark-color);
+    }
+</style>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Dashboard Propriétaire - ImmoGest', ~{::content})}">
+<head>
+    <title>Dashboard Propriétaire - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content">
+    <!-- Hero Section Propriétaire -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success text-white rounded-circle p-3 me-3">
+                            <i class="bi bi-house-heart fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Votre Portefeuille</h1>
+                            <p class="lead mb-0">Gérez vos biens immobiliers en toute simplicité</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a th:href="@{/immeubles/new}" class="btn btn-light">
+                            <i class="bi bi-plus-circle me-1"></i>Ajouter bien
+                        </a>
+                        <a th:href="@{/reports/owner}" class="btn btn-warning">
+                            <i class="bi bi-download me-1"></i>Rapport
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KPIs Propriétaire Avancés -->
+            <div class="row g-4 mt-3">
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <i class="bi bi-buildings display-4 text-primary"></i>
+                            <span class="badge bg-success bg-opacity-25 text-success" th:if="${portfolioSummary != null}">
+                                <i class="bi bi-arrow-up me-1"></i>
+                                <span th:text="${#numbers.formatDecimal(portfolioSummary.averageROI ?: 0, 1, 1)}">0.0</span>% ROI
+                            </span>
+                        </div>
+                        <h3 class="fw-bold" th:text="${portfolioSummary?.totalProperties ?: totalImmeubles ?: 0}">0</h3>
+                        <p class="mb-0">Immeubles en portefeuille</p>
+                        <small class="text-muted" th:if="${portfolioSummary != null}" th:text="'Valeur: ' + ${#numbers.formatInteger(portfolioSummary.totalValue ?: 0, 0, 'DEFAULT')} + ' FCFA'">Valeur totale</small>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <i class="bi bi-door-check display-4 text-info"></i>
+                            <span class="badge bg-info bg-opacity-25 text-info">
+                                <span th:text="${portfolioSummary?.occupancyRate != null ? #numbers.formatDecimal(portfolioSummary.occupancyRate, 1, 1) + '%' : '0%'}">0%</span>
+                            </span>
+                        </div>
+                        <h3 class="fw-bold">
+                            <span th:text="${portfolioSummary?.occupiedUnits ?: contratsActifs ?: 0}">0</span>
+                            <small class="text-muted">/ <span th:text="${portfolioSummary?.totalUnits ?: totalUnites ?: 0}">0</span></small>
+                        </h3>
+                        <p class="mb-0">Unités occupées</p>
+                        <small class="text-muted" th:text="'Vacantes: ' + ${portfolioSummary?.vacantUnits ?: unitesDisponibles ?: 0}">Unités vacantes</small>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <i class="bi bi-cash-coin display-4 text-success"></i>
+                            <span class="badge bg-success bg-opacity-25 text-success" th:if="${monthlyProfit != null && monthlyProfit.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                                <i class="bi bi-arrow-up me-1"></i>Profitable
+                            </span>
+                        </div>
+                        <h3 class="fw-bold" th:text="${monthlyRevenue != null ? #numbers.formatInteger(monthlyRevenue, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h3>
+                        <p class="mb-0">Revenus ce mois</p>
+                        <small class="text-muted" th:text="'Profit: ' + ${monthlyProfit != null ? #numbers.formatInteger(monthlyProfit, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">Profit mensuel</small>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <i class="bi bi-graph-up display-4 text-warning"></i>
+                            <span class="badge bg-warning bg-opacity-25 text-warning" th:if="${averageROI != null && averageROI > 0}">
+                                <span th:text="${#numbers.formatDecimal(averageROI, 1, 1)}">0.0</span>%
+                            </span>
+                        </div>
+                        <h3 class="fw-bold" th:text="${portfolioSummary?.annualRevenue != null ? #numbers.formatInteger(portfolioSummary.annualRevenue, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h3>
+                        <p class="mb-0">Revenus annuels projetés</p>
+                        <small class="text-muted">ROI moyen du portefeuille</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        
+        <!-- Alertes et Actions Prioritaires -->
+        <div class="row g-4 mb-5" th:if="${urgentMaintenance != null && !urgentMaintenance.isEmpty() || overduePayments != null && !overduePayments.isEmpty() || expiringContracts != null && !expiringContracts.isEmpty()}">
+            <div class="col-12">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Actions Prioritaires Requises
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <!-- Maintenance Urgente -->
+                            <div class="col-lg-4" th:if="${urgentMaintenance != null && !urgentMaintenance.isEmpty()}">
+                                <div class="alert alert-danger">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-tools me-1"></i>
+                                        Maintenance Urgente
+                                    </h6>
+                                    <p class="mb-2" th:text="${#lists.size(urgentMaintenance)} + ' demande(s) urgente(s)'">0 demande(s) urgente(s)</p>
+                                    <a href="/owner/maintenance" class="btn btn-sm btn-outline-danger">Voir détails</a>
+                                </div>
+                            </div>
+                            
+                            <!-- Paiements en Retard -->
+                            <div class="col-lg-4" th:if="${overduePayments != null && !overduePayments.isEmpty()}">
+                                <div class="alert alert-warning">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Paiements en Retard
+                                    </h6>
+                                    <p class="mb-2" th:text="${#lists.size(overduePayments)} + ' paiement(s) en retard'">0 paiement(s) en retard</p>
+                                    <a href="/owner/payments" class="btn btn-sm btn-outline-warning">Gérer</a>
+                                </div>
+                            </div>
+                            
+                            <!-- Contrats Expirant -->
+                            <div class="col-lg-4" th:if="${expiringContracts != null && !expiringContracts.isEmpty()}">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-calendar-check me-1"></i>
+                                        Contrats Expirant
+                                    </h6>
+                                    <p class="mb-2" th:text="${#lists.size(expiringContracts)} + ' contrat(s) expire(nt) sous 30 jours'">0 contrat(s) expirant</p>
+                                    <a href="/owner/tenants" class="btn btn-sm btn-outline-info">Renouveler</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommandations Intelligentes -->
+        <div class="row g-4 mb-5" th:if="${recommendations != null && !recommendations.isEmpty()}">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Recommandations pour Optimiser votre Portefeuille
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-lg-4" th:each="recommendation : ${recommendations}">
+                                <div class="recommendation-card">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-primary" th:text="${recommendation.type}">TYPE</span>
+                                        <span class="badge" th:classappend="${recommendation.priority == 'HIGH' ? 'bg-danger' : (recommendation.priority == 'MEDIUM' ? 'bg-warning' : 'bg-success')}" th:text="${recommendation.priority}">HIGH</span>
+                                    </div>
+                                    <p class="small mb-2" th:text="${recommendation.description}">Description de la recommandation</p>
+                                    <div class="text-success">
+                                        <small>Impact potentiel: </small>
+                                        <strong th:text="${#numbers.formatInteger(recommendation.potentialImpact ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vue d'ensemble financière avancée -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-cash-coin text-success me-2"></i>
+                                Performance Financière
+                            </h5>
+                            <a href="/owner/finances" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-graph-up me-1"></i>Voir détails
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                    <h6 class="text-success mb-1">Revenus ce mois</h6>
+                                    <h4 class="mb-0" th:text="${monthlyRevenue != null ? #numbers.formatInteger(monthlyRevenue, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h4>
+                                    <small class="text-muted" th:if="${paymentMetrics != null}" th:text="'Taux collecte: ' + ${#numbers.formatDecimal(paymentMetrics.collectionRate ?: 0, 1, 1)} + '%'">Taux de collecte</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                    <h6 class="text-primary mb-1">Revenus annuels projetés</h6>
+                                    <h4 class="mb-0" th:text="${portfolioSummary?.annualRevenue != null ? #numbers.formatInteger(portfolioSummary.annualRevenue, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h4>
+                                    <small class="text-muted" th:text="'ROI moyen: ' + ${#numbers.formatDecimal(averageROI ?: 0, 1, 1)} + '%'">ROI moyen</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                    <h6 class="text-warning mb-1">Dépenses ce mois</h6>
+                                    <h4 class="mb-0" th:text="${monthlyExpenses != null ? #numbers.formatInteger(monthlyExpenses, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h4>
+                                    <small class="text-muted" th:if="${maintenanceMetrics != null}" th:text="'Maintenance: ' + ${#numbers.formatInteger(maintenanceMetrics.totalCosts ?: 0, 0, 'DEFAULT')} + ' FCFA'">Coûts maintenance</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 rounded" th:classappend="${monthlyProfit != null && monthlyProfit.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'bg-success' : 'bg-danger'} + ' bg-opacity-10'">
+                                    <h6 class="mb-1" th:classappend="${monthlyProfit != null && monthlyProfit.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'text-success' : 'text-danger'}">Profit net ce mois</h6>
+                                    <h4 class="mb-0" th:text="${monthlyProfit != null ? #numbers.formatInteger(monthlyProfit, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</h4>
+                                    <small class="text-muted" th:if="${monthlyRevenue != null && monthlyRevenue.compareTo(T(java.math.BigDecimal).ZERO) > 0}" th:text="'Marge: ' + ${#numbers.formatDecimal((monthlyProfit ?: T(java.math.BigDecimal).ZERO).divide(monthlyRevenue, 4, T(java.math.RoundingMode).HALF_UP).multiply(T(java.math.BigDecimal).valueOf(100)), 1, 1)} + '%'">Marge bénéficiaire</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4" th:if="${portfolioSummary?.annualRevenue != null}">
+                            <h6 class="mb-2">Progression annuelle</h6>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-gradient" 
+                                     th:style="'width: ' + ${monthlyRevenue != null && portfolioSummary.annualRevenue.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? #numbers.formatDecimal(monthlyRevenue.multiply(T(java.math.BigDecimal).valueOf(12)).divide(portfolioSummary.annualRevenue, 4, T(java.math.RoundingMode).HALF_UP).multiply(T(java.math.BigDecimal).valueOf(100)), 0, 0) : '0'} + '%'" 
+                                     role="progressbar">
+                                </div>
+                            </div>
+                            <small class="text-muted" 
+                                   th:text="${monthlyRevenue != null && portfolioSummary.annualRevenue.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? #numbers.formatDecimal(monthlyRevenue.multiply(T(java.math.BigDecimal).valueOf(12)).divide(portfolioSummary.annualRevenue, 4, T(java.math.RoundingMode).HALF_UP).multiply(T(java.math.BigDecimal).valueOf(100)), 0, 0) + '% de l\'objectif atteint' : 'Objectifs non définis'}">0% de l'objectif atteint</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-speedometer2 text-info me-2"></i>
+                                Indicateurs Clés de Performance
+                            </h5>
+                            <a href="/owner/portfolio" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-pie-chart me-1"></i>Analytics
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Taux d'occupation -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Taux d'occupation</span>
+                            <span class="fw-bold text-success" th:text="${occupancyMetrics?.currentOccupancyRate != null ? #numbers.formatDecimal(occupancyMetrics.currentOccupancyRate, 1, 1) + '%' : '0%'}">0%</span>
+                        </div>
+                        <div class="progress mb-4" style="height: 8px;">
+                            <div class="progress-bar bg-success" 
+                                 th:style="'width: ' + ${occupancyMetrics?.currentOccupancyRate ?: 0} + '%'"></div>
+                        </div>
+                        
+                        <!-- ROI moyen -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Rentabilité moyenne (ROI)</span>
+                            <span class="fw-bold text-primary" th:text="${#numbers.formatDecimal(averageROI ?: 0, 1, 1)} + '%'">0%</span>
+                        </div>
+                        <div class="progress mb-4" style="height: 8px;">
+                            <div class="progress-bar bg-primary" 
+                                 th:style="'width: ' + ${(averageROI ?: 0) * 10} + '%'"></div>
+                        </div>
+                        
+                        <!-- Taux de collecte -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Taux de collecte des paiements</span>
+                            <span class="fw-bold text-warning" th:text="${paymentMetrics?.collectionRate != null ? #numbers.formatDecimal(paymentMetrics.collectionRate, 1, 1) + '%' : '0%'}">0%</span>
+                        </div>
+                        <div class="progress mb-4" style="height: 8px;">
+                            <div class="progress-bar bg-warning" 
+                                 th:style="'width: ' + ${paymentMetrics?.collectionRate ?: 0} + '%'"></div>
+                        </div>
+                        
+                        <!-- Délai de paiement moyen -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Délai paiement moyen</span>
+                            <span class="fw-bold text-info" th:text="${paymentMetrics?.averagePaymentDelay != null ? paymentMetrics.averagePaymentDelay + ' jours' : '0 jours'}">0 jours</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-info" 
+                                 th:style="'width: ' + ${100 - (paymentMetrics?.averagePaymentDelay ?: 0) * 3} + '%'"></div>
+                        </div>
+                        
+                        <!-- Maintenance en attente -->
+                        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                            <span>Demandes de maintenance</span>
+                            <span class="fw-bold" 
+                                  th:classappend="${maintenanceMetrics?.pendingRequests > 5 ? 'text-danger' : (maintenanceMetrics?.pendingRequests > 2 ? 'text-warning' : 'text-success')}"
+                                  th:text="${maintenanceMetrics?.pendingRequests ?: 0} + ' en attente'">0 en attente</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Propriétés à louer (Loi de l'action immédiate) -->
+        <div class="row g-4 mb-5" th:if="${unitesALouer != null and !unitesALouer.isEmpty()}">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>
+                        <i class="bi bi-house-add text-primary me-2"></i>
+                        Unités disponibles à la location
+                    </h3>
+                    <a href="/unites" class="btn btn-primary">
+                        <i class="bi bi-eye me-1"></i>Voir toutes
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" th:each="unite : ${unitesALouer}">
+                <div class="card h-100 micro-interaction">
+                    <div class="card-header bg-success text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="bi bi-door-open me-1"></i>
+                                Unité <span th:text="${unite.numero}">101</span>
+                            </h6>
+                            <span class="badge bg-light text-success">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 8px;"></i>
+                                Disponible
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-primary mb-2" th:text="${unite.immeuble?.nom}">Nom Immeuble</h6>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-light rounded">
+                                    <i class="bi bi-rulers text-muted"></i>
+                                    <div class="fw-bold" th:text="${unite.surface} + ' m²'">45 m²</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-2 bg-light rounded">
+                                    <i class="bi bi-grid text-muted"></i>
+                                    <div class="fw-bold" th:text="${unite.pieces} + ' pièces'">2 pièces</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">Loyer mensuel</small>
+                                <div class="h5 text-success mb-0" th:text="${#numbers.formatInteger(unite.loyer, 0, 'DEFAULT')} + ' FCFA'">800,000 FCFA</div>
+                            </div>
+                            <div class="btn-group">
+                                <a th:href="@{/unites/{id}/view(id=${unite.id})}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:href="@{/unites/{id}/edit(id=${unite.id})}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paiements en attente (Loi de l'urgence) -->
+        <div class="row g-4" th:if="${paiementsEnAttente != null and !paiementsEnAttente.isEmpty()}">
+            <div class="col-12">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Paiements nécessitant votre attention
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Locataire</th>
+                                        <th>Unité</th>
+                                        <th>Date échéance</th>
+                                        <th>Montant</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="paiement : ${paiementsEnAttente}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                     style="width: 32px; height: 32px;">
+                                                    <span th:text="${#strings.substring(paiement.contrat?.locataire?.nom ?: 'X', 0, 1)}">M</span>
+                                                </div>
+                                                <span th:text="${paiement.contrat?.locataire?.nom}">Nom Locataire</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">
+                                                Unité <span th:text="${paiement.contrat?.uniteLocation?.numero}">101</span>
+                                            </span>
+                                        </td>
+                                        <td th:text="${#temporals.format(paiement.datePaiement, 'dd/MM/yyyy')}">01/01/2024</td>
+                                        <td>
+                                            <span class="fw-bold text-primary" th:text="${#numbers.formatInteger(paiement.montant, 0, 'DEFAULT')} + ' FCFA'">600,000 FCFA</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button class="btn btn-success btn-sm">
+                                                    <i class="bi bi-check-lg"></i> Confirmer
+                                                </button>
+                                                <button class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-envelope"></i> Relancer
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state si pas de paiements en attente -->
+        <div class="row g-4" th:if="${paiementsEnAttente == null or paiementsEnAttente.isEmpty()}">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-check-circle-fill text-success display-1 mb-3"></i>
+                        <h4 class="text-success">Tous les paiements sont à jour !</h4>
+                        <p class="text-muted">Aucun paiement en attente nécessitant votre attention.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Cards statistiques modernes */
+    .stat-card {
+        background: var(--white);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        color: var(--dark-color);
+        height: 100%;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(17, 119, 255, 0.15);
+    }
+    
+    .stat-card h3, .stat-card p {
+        color: var(--dark-color);
+    }
+    
+    /* Progress bar moderne */
+    .progress-bar.bg-gradient {
+        background: linear-gradient(45deg, #1177ff 0%, #4da1ff 100%) !important;
+    }
+    
+    /* Recommendation cards */
+    .recommendation-card {
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .recommendation-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Enhanced alerts */
+    .alert {
+        border-radius: 8px;
+        border: none;
+    }
+    
+    .alert-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+    
+    .alert-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        color: #212529;
+    }
+    
+    .alert-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+    }
+    
+    /* Enhanced cards */
+    .card {
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+    
+    /* Financial metrics styling */
+    .bg-success.bg-opacity-10 {
+        background-color: rgba(25, 135, 84, 0.1) !important;
+        border: 1px solid rgba(25, 135, 84, 0.2);
+    }
+    
+    .bg-primary.bg-opacity-10 {
+        background-color: rgba(13, 110, 253, 0.1) !important;
+        border: 1px solid rgba(13, 110, 253, 0.2);
+    }
+    
+    .bg-warning.bg-opacity-10 {
+        background-color: rgba(255, 193, 7, 0.1) !important;
+        border: 1px solid rgba(255, 193, 7, 0.2);
+    }
+    
+    .bg-danger.bg-opacity-10 {
+        background-color: rgba(220, 53, 69, 0.1) !important;
+        border: 1px solid rgba(220, 53, 69, 0.2);
+    }
+    
+    /* Badge styling */
+    .badge {
+        border-radius: 6px;
+        font-weight: 500;
+    }
+    
+    /* Button enhancements */
+    .btn-sm {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 6px;
+    }
+    
+    /* Progress bar enhancements */
+    .progress {
+        border-radius: 10px;
+        background-color: #f1f3f4;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .stat-card {
+            padding: 1rem;
+        }
+        
+        .recommendation-card {
+            padding: 0.75rem;
+        }
+    }
+</style>
+</body>
+</html>

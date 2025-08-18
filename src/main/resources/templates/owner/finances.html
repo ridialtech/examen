@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Analyses Financières - ImmoGest', ~{::content})}">
+<head>
+    <title>Analyses Financières - ImmoGest</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div th:fragment="content">
+    
+    <!-- Hero Section Finance -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success text-white rounded-circle p-3 me-3">
+                            <i class="bi bi-graph-up fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Analyses Financières</h1>
+                            <p class="lead mb-0">Performance détaillée de votre portefeuille immobilier</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-primary" id="generateReportBtn">
+                            <i class="bi bi-file-earmark-arrow-down me-1"></i>Générer Rapport
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+                            <i class="bi bi-download me-1"></i>Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        
+        <!-- Financial Overview Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-lg-6">
+                <div class="financial-card revenue-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <div class="card-trend text-success">
+                            <i class="bi bi-arrow-up"></i>
+                            <span>+12.5%</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 th:text="${totalRevenue != null ? #numbers.formatInteger(totalRevenue, 0, 'DEFAULT') : '0'}">0</h3>
+                        <p>Revenus Totaux (FCFA)</p>
+                        <small class="text-muted">Derniers 12 mois</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="financial-card expense-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <div class="card-trend text-info">
+                            <i class="bi bi-dash"></i>
+                            <span>-3.2%</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 th:text="${totalExpenses != null ? #numbers.formatInteger(totalExpenses, 0, 'DEFAULT') : '0'}">0</h3>
+                        <p>Dépenses Totales (FCFA)</p>
+                        <small class="text-muted">Derniers 12 mois</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="financial-card profit-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <div class="card-trend" th:classappend="${netProfit != null && netProfit.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'text-success' : 'text-danger'}">
+                            <i th:class="${netProfit != null && netProfit.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'bi bi-arrow-up' : 'bi bi-arrow-down'}"></i>
+                            <span>+8.3%</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 th:text="${netProfit != null ? #numbers.formatInteger(netProfit, 0, 'DEFAULT') : '0'}">0</h3>
+                        <p>Profit Net (FCFA)</p>
+                        <small class="text-muted">Marge bénéficiaire</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="financial-card roi-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="bi bi-percent"></i>
+                        </div>
+                        <div class="card-trend text-success">
+                            <i class="bi bi-arrow-up"></i>
+                            <span>+0.8%</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 th:text="${averageROI != null ? #numbers.formatDecimal(averageROI, 1, 1) + '%' : '0.0%'}">0.0%</h3>
+                        <p>ROI Moyen</p>
+                        <small class="text-muted">Retour sur investissement</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-4 mb-5">
+            <!-- Revenue Chart -->
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Évolution des Revenus et Dépenses
+                        </h5>
+                        <div class="chart-controls">
+                            <div class="btn-group" role="group">
+                                <input type="radio" class="btn-check" name="chartPeriod" id="period6m" checked>
+                                <label class="btn btn-outline-primary btn-sm" for="period6m">6M</label>
+                                <input type="radio" class="btn-check" name="chartPeriod" id="period12m">
+                                <label class="btn btn-outline-primary btn-sm" for="period12m">12M</label>
+                                <input type="radio" class="btn-check" name="chartPeriod" id="period24m">
+                                <label class="btn btn-outline-primary btn-sm" for="period24m">24M</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="revenueChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ROI Chart -->
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-pie-chart me-2"></i>
+                            Répartition ROI par Propriété
+                        </h5>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="roiChart" width="300" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Analytics -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-credit-card text-primary me-2"></i>
+                            Analyse des Paiements
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="payment-metrics">
+                            <div class="metric-row">
+                                <div class="metric-label">Taux de collecte</div>
+                                <div class="metric-value">
+                                    <span class="value-number" th:text="${paymentMetrics?.collectionRate != null ? #numbers.formatDecimal(paymentMetrics.collectionRate, 1, 1) + '%' : '0%'}">0%</span>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar-fill" th:style="'width: ' + ${paymentMetrics?.collectionRate ?: 0} + '%'"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-row">
+                                <div class="metric-label">Paiements en retard</div>
+                                <div class="metric-value">
+                                    <span class="value-number text-warning" th:text="${paymentMetrics?.overduePayments ?: 0}">0</span>
+                                    <small class="text-muted">paiements</small>
+                                </div>
+                            </div>
+                            <div class="metric-row">
+                                <div class="metric-label">Montant en souffrance</div>
+                                <div class="metric-value">
+                                    <span class="value-number text-danger" th:text="${paymentMetrics?.overdueAmount != null ? #numbers.formatInteger(paymentMetrics.overdueAmount, 0, 'DEFAULT') + ' FCFA' : '0 FCFA'}">0 FCFA</span>
+                                </div>
+                            </div>
+                            <div class="metric-row">
+                                <div class="metric-label">Délai moyen de paiement</div>
+                                <div class="metric-value">
+                                    <span class="value-number" th:text="${paymentMetrics?.averagePaymentDelay != null ? paymentMetrics.averagePaymentDelay + ' jours' : '0 jours'}">0 jours</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="/owner/payments" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Voir les Paiements
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Occupancy Analytics -->
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-building text-info me-2"></i>
+                            Analyse d'Occupation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="occupancy-chart-container">
+                            <canvas id="occupancyChart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="occupancy-stats mt-3">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <div class="stat-value text-success" th:text="${portfolioSummary?.occupiedUnits ?: 0}">0</div>
+                                        <div class="stat-label">Unités Occupées</div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <div class="stat-value text-warning" th:text="${portfolioSummary?.vacantUnits ?: 0}">0</div>
+                                        <div class="stat-label">Unités Vacantes</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="/owner/occupancy" class="btn btn-info btn-sm text-white">
+                                <i class="bi bi-pie-chart me-1"></i>Voir l'Occupation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Reports -->
+        <div class="row">
+            <div class="col-12">
+                <div class="reports-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                Rapports Récents
+                            </h5>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-plus me-1"></i>Nouveau Rapport
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Période</th>
+                                        <th>Type</th>
+                                        <th>Revenus</th>
+                                        <th>Dépenses</th>
+                                        <th>Profit Net</th>
+                                        <th>ROI</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="report : ${reports}" th:if="${reports != null}">
+                                        <td>
+                                            <span th:text="${report.periode}">Jan 2024</span>
+                                            <small class="d-block text-muted" th:text="${report.type}">MONTHLY</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${report.type == 'MONTHLY' ? 'bg-primary' : (report.type == 'QUARTERLY' ? 'bg-info' : 'bg-success')}"
+                                                  th:text="${report.type}">MONTHLY</span>
+                                        </td>
+                                        <td class="text-success fw-bold" th:text="${#numbers.formatInteger(report.revenuTotal ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</td>
+                                        <td class="text-warning fw-bold" th:text="${#numbers.formatInteger(report.depensesTotal ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</td>
+                                        <td class="fw-bold" 
+                                            th:classappend="${report.beneficeNet != null && report.beneficeNet.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? 'text-success' : 'text-danger'}"
+                                            th:text="${#numbers.formatInteger(report.beneficeNet ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</td>
+                                        <td>
+                                            <span class="badge bg-success" th:text="${#numbers.formatDecimal(report.roi ?: 0, 1, 1)} + '%'">0.0%</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a th:href="@{/owner/finances/report/{year}/{month}(year=${report.periode.year}, month=${report.periode.monthValue})}" 
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <button class="btn btn-outline-secondary btn-sm">
+                                                    <i class="bi bi-download"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Empty state for reports -->
+                        <div class="text-center py-4" th:if="${reports == null || reports.isEmpty()}">
+                            <i class="bi bi-file-earmark display-1 text-muted mb-3"></i>
+                            <h6 class="text-muted">Aucun rapport disponible</h6>
+                            <p class="text-muted mb-3">Générez votre premier rapport financier pour voir les analyses détaillées.</p>
+                            <button class="btn btn-primary" id="firstReportBtn">
+                                <i class="bi bi-plus-circle me-2"></i>Générer Premier Rapport
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal fade" id="exportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Exporter les Données Financières</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Format d'export</label>
+                            <select class="form-select">
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Période</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="month" class="form-control" id="startMonth">
+                                </div>
+                                <div class="col-6">
+                                    <input type="month" class="form-control" id="endMonth">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Données à inclure</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="includeRevenue" checked>
+                                <label class="form-check-label" for="includeRevenue">Revenus</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="includeExpenses" checked>
+                                <label class="form-check-label" for="includeExpenses">Dépenses</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="includeOccupancy">
+                                <label class="form-check-label" for="includeOccupancy">Occupation</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="bi bi-download me-1"></i>Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Financial Cards */
+    .financial-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .financial-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .financial-card .card-header {
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .financial-card .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: white;
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+    }
+
+    .revenue-card .card-icon {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+    }
+
+    .expense-card .card-icon {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+
+    .profit-card .card-icon {
+        background: linear-gradient(135deg, #0d6efd 0%, #6f42c1 100%);
+    }
+
+    .roi-card .card-icon {
+        background: linear-gradient(135deg, #dc3545 0%, #e91e63 100%);
+    }
+
+    .card-trend {
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .financial-card .card-body {
+        padding: 1.5rem 1rem 1rem;
+    }
+
+    .financial-card h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.25rem 0;
+        color: #333;
+    }
+
+    .financial-card p {
+        margin: 0;
+        color: #666;
+        font-weight: 500;
+    }
+
+    /* Chart Cards */
+    .chart-card, .analytics-card, .reports-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        height: 100%;
+    }
+
+    .chart-header {
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        background: #f8f9fa;
+    }
+
+    .chart-controls .btn-check:checked + .btn {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    .chart-body {
+        padding: 1.5rem;
+    }
+
+    /* Payment Metrics */
+    .payment-metrics {
+        space-y: 1rem;
+    }
+
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .metric-row:last-child {
+        border-bottom: none;
+    }
+
+    .metric-label {
+        font-weight: 500;
+        color: #666;
+    }
+
+    .metric-value {
+        text-align: right;
+    }
+
+    .value-number {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .progress-bar-container {
+        width: 100px;
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 2px;
+        margin-top: 0.25rem;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #198754 0%, #20c997 100%);
+        border-radius: 2px;
+        transition: width 0.6s ease;
+    }
+
+    /* Occupancy Stats */
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    /* Table Enhancements */
+    .table th {
+        background: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+
+    /* Button Styles */
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    /* Badge Styles */
+    .badge {
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    /* Modal Enhancements */
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        border-radius: 12px 12px 0 0;
+    }
+
+    /* Form Controls */
+    .form-select, .form-control {
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .financial-card h3 {
+            font-size: 1.5rem;
+        }
+
+        .chart-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .chart-controls {
+            width: 100%;
+        }
+
+        .metric-row {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Chart.js configurations and data
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Revenus',
+                    data: [3200000, 3400000, 3100000, 3600000, 3800000, 3500000, 3900000, 4100000, 3700000, 4200000, 3900000, 4300000],
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Dépenses',
+                    data: [800000, 900000, 750000, 1100000, 950000, 850000, 1200000, 1000000, 900000, 1050000, 950000, 1100000],
+                    borderColor: '#ffc107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat('fr-FR').format(value) + ' FCFA';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ROI Pie Chart
+        const roiCtx = document.getElementById('roiChart').getContext('2d');
+        new Chart(roiCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Résidence Eden', 'Villa Almadies', 'Immeuble Plateau', 'Autres'],
+                datasets: [{
+                    data: [35, 25, 20, 20],
+                    backgroundColor: [
+                        '#198754',
+                        '#0d6efd',
+                        '#ffc107',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Occupancy Chart
+        const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+        new Chart(occupancyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun'],
+                datasets: [{
+                    label: 'Taux d\'occupation (%)',
+                    data: [85, 88, 92, 89, 94, 91],
+                    backgroundColor: 'rgba(23, 162, 184, 0.8)',
+                    borderColor: '#17a2b8',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Report generation
+        document.getElementById('generateReportBtn').addEventListener('click', function() {
+            // Show loading state
+            this.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Génération...';
+            this.disabled = true;
+            
+            // Simulate report generation
+            setTimeout(() => {
+                this.innerHTML = '<i class="bi bi-check me-1"></i>Rapport Généré';
+                this.classList.remove('btn-primary');
+                this.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="bi bi-file-earmark-arrow-down me-1"></i>Générer Rapport';
+                    this.classList.remove('btn-success');
+                    this.classList.add('btn-primary');
+                    this.disabled = false;
+                }, 2000);
+            }, 2000);
+        });
+
+        // First report generation
+        const firstReportBtn = document.getElementById('firstReportBtn');
+        if (firstReportBtn) {
+            firstReportBtn.addEventListener('click', function() {
+                // Trigger the same action as main generate button
+                document.getElementById('generateReportBtn').click();
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

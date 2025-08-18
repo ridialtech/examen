@@ -1,33 +1,136 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Gestion des Unités - ImmoGest', ~{::content})}">
 <head>
-    <title>Liste des unités</title>
+    <title>Gestion des Unités - ImmoGest</title>
 </head>
 <body>
-<div>
-    <h1 class="mb-4">Unités de location</h1>
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>Numéro</th>
-            <th>Surface</th>
-            <th>Pièces</th>
-            <th>Loyer</th>
-            <th>Statut</th>
-            <th>Immeuble</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="u : ${unites}">
-            <td th:text="${u.numero}"></td>
-            <td th:text="${u.surface}"></td>
-            <td th:text="${u.pieces}"></td>
-            <td th:text="${u.loyer}"></td>
-            <td th:text="${u.statut}"></td>
-            <td th:text="${u.immeuble != null ? u.immeuble.nom : ''}"></td>
-        </tr>
-        </tbody>
-    </table>
+<div th:fragment="content" class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-door-open text-info"></i> Gestion des Unités de Location</h1>
+        <a th:href="@{/unites/add}" class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+            <i class="bi bi-plus-circle"></i> Ajouter une Unité
+        </a>
+    </div>
+    
+    <div class="row">
+        <div th:each="unite : ${unites}" class="col-lg-6 col-xl-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header" 
+                     th:classappend="${unite.statut == 'disponible'} ? 'bg-success text-white' : 'bg-warning text-dark'">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-door-open"></i>
+                            Unité <span th:text="${unite.numero}">101</span>
+                        </h5>
+                        <span class="badge" 
+                              th:classappend="${unite.statut == 'disponible'} ? 'bg-light text-success' : 'bg-light text-warning'"
+                              th:text="${#strings.capitalize(unite.statut)}">Disponible</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="border-end">
+                                <i class="bi bi-rulers text-muted"></i>
+                                <div class="fw-bold" th:text="${unite.surface} + ' m²'">45.5 m²</div>
+                                <small class="text-muted">Surface</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border-end">
+                                <i class="bi bi-grid text-muted"></i>
+                                <div class="fw-bold" th:text="${unite.pieces} + ' pièces'">2 pièces</div>
+                                <small class="text-muted">Pièces</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <i class="bi bi-cash-stack text-muted"></i>
+                            <div class="fw-bold text-primary" th:text="${#numbers.formatInteger(unite.loyer, 0, 'DEFAULT')} + ' FCFA'">400,000 FCFA</div>
+                            <small class="text-muted">Loyer</small>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${unite.immeuble != null}">
+                        <p class="card-text">
+                            <i class="bi bi-building text-muted"></i>
+                            <strong>Immeuble:</strong><br>
+                            <span th:text="${unite.immeuble.nom}">Nom Immeuble</span>
+                        </p>
+                        <p class="card-text">
+                            <i class="bi bi-geo-alt text-muted"></i>
+                            <small class="text-muted" th:text="${unite.immeuble.adresse}">Adresse</small>
+                        </p>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/unites/{id}/view(id=${unite.id})}" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-eye"></i> Détails
+                        </a>
+                        <a th:href="@{/unites/{id}/edit(id=${unite.id})}" 
+                           class="btn btn-outline-warning btn-sm flex-fill" 
+                           sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </a>
+                        <button type="button" class="btn btn-outline-danger btn-sm flex-fill" 
+                                sec:authorize="hasRole('ADMIN')"
+                                onclick="if(confirm('Êtes-vous sûr de vouloir supprimer cette unité ?')) { window.location.href='/unites/[[${unite.id}]]/delete'; }">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message si aucune unité -->
+        <div th:if="${unites == null or unites.isEmpty()}" class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i>
+                <strong>Aucune unité trouvée</strong><br>
+                Commencez par ajouter vos premières unités de location.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Résumé statistique -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-check-circle display-6"></i>
+                    <h4 th:text="${unites != null ? unites.stream().filter(u -> u.statut == 'disponible').count() : 0}">0</h4>
+                    <p class="mb-0">Disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-person-check display-6"></i>
+                    <h4 th:text="${unites != null ? unites.stream().filter(u -> u.statut == 'occupe').count() : 0}">0</h4>
+                    <p class="mb-0">Occupées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-house display-6"></i>
+                    <h4 th:text="${unites != null ? unites.size() : 0}">0</h4>
+                    <p class="mb-0">Total Unités</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-cash-stack display-6"></i>
+                    <h4 th:text="${#numbers.formatInteger(unites != null ? unites.stream().mapToDouble(u -> u.loyer).sum() : 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</h4>
+                    <p class="mb-0">Revenus Potentiels</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

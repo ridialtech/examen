@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Gestion des Utilisateurs - Admin', ~{::content})}">
+<head>
+    <title>Gestion des Utilisateurs - Admin</title>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+<div th:fragment="content" x-data="userManagement()">
+    
+    <!-- Header Section -->
+    <div class="admin-page-header">
+        <div class="container-fluid">
+            <div class="row align-items-center py-4">
+                <div class="col-lg-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard Admin</a></li>
+                            <li class="breadcrumb-item active">Gestion des Utilisateurs</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">
+                        <i class="bi bi-people-fill me-3"></i>
+                        Gestion des Utilisateurs
+                    </h1>
+                    <p class="page-description">Administration complète des comptes utilisateurs, rôles et permissions</p>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <a href="/admin/users/add" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Nouveau Utilisateur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4">
+        
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card stats-primary">
+                    <div class="stats-content">
+                        <div class="stats-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 th:text="${userStats.total ?: 0}">0</h3>
+                            <p>Total Utilisateurs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card stats-success">
+                    <div class="stats-content">
+                        <div class="stats-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 th:text="${userStats.active ?: 0}">0</h3>
+                            <p>Utilisateurs Actifs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card stats-warning">
+                    <div class="stats-content">
+                        <div class="stats-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 th:text="${userStats.admin ?: 0}">0</h3>
+                            <p>Administrateurs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card stats-info">
+                    <div class="stats-content">
+                        <div class="stats-icon">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 th:text="${userStats.newThisMonth ?: 0}">0</h3>
+                            <p>Nouveaux ce mois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" th:action="@{/admin/users}" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Rechercher</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="search" 
+                                       th:value="${search}"
+                                       placeholder="Nom, email...">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label">Filtrer par rôle</label>
+                            <select class="form-select" name="roleFilter">
+                                <option value="">Tous les rôles</option>
+                                <option value="ADMIN" th:selected="${roleFilter == 'ADMIN'}">Administrateur</option>
+                                <option value="OWNER" th:selected="${roleFilter == 'OWNER'}">Propriétaire</option>
+                                <option value="TENANT" th:selected="${roleFilter == 'TENANT'}">Locataire</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label">Taille de page</label>
+                            <select class="form-select" name="size">
+                                <option value="10" th:selected="${users.size == 10}">10 par page</option>
+                                <option value="25" th:selected="${users.size == 25}">25 par page</option>
+                                <option value="50" th:selected="${users.size == 50}">50 par page</option>
+                                <option value="100" th:selected="${users.size == 100}">100 par page</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-funnel me-1"></i>Filtrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="bulk-actions-section mb-4" x-show="selectedUsers.length > 0" x-transition>
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <span x-text="selectedUsers.length"></span> utilisateur(s) sélectionné(s)
+                            </h6>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="btn-group">
+                                <button class="btn btn-success btn-sm" @click="bulkAction('activate')">
+                                    <i class="bi bi-check-circle me-1"></i>Activer
+                                </button>
+                                <button class="btn btn-warning btn-sm" @click="bulkAction('deactivate')">
+                                    <i class="bi bi-x-circle me-1"></i>Désactiver
+                                </button>
+                                <button class="btn btn-danger btn-sm" @click="bulkAction('delete')">
+                                    <i class="bi bi-trash me-1"></i>Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-table me-2"></i>
+                    Liste des Utilisateurs
+                </h5>
+                <div class="table-controls">
+                    <button class="btn btn-outline-secondary btn-sm" @click="selectAllUsers()">
+                        <i class="bi bi-check-all me-1"></i>Tout sélectionner
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" @click="clearSelection()">
+                        <i class="bi bi-x-lg me-1"></i>Désélectionner
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th width="40">
+                                    <input type="checkbox" 
+                                           class="form-check-input" 
+                                           @change="toggleAllUsers($event.target.checked)">
+                                </th>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th>Date Création</th>
+                                <th>Dernière Connexion</th>
+                                <th width="200">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${users.content}" th:id="'user-row-' + ${user.id}">
+                                <td>
+                                    <input type="checkbox" 
+                                           class="form-check-input user-checkbox" 
+                                           th:value="${user.id}"
+                                           @change="toggleUserSelection($event.target.value, $event.target.checked)">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">
+                                            <i class="bi bi-person-circle display-6 text-muted"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold" th:text="${user.fullName ?: 'N/A'}">Nom Utilisateur</div>
+                                            <small class="text-muted">ID: <span th:text="${user.id}">1</span></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:text="${user.email}">email@example.com</span>
+                                </td>
+                                <td>
+                                    <span class="badge" 
+                                          th:class="${user.role?.name() == 'ADMIN'} ? 'bg-danger' : 
+                                                    ${user.role?.name() == 'OWNER'} ? 'bg-primary' : 'bg-info'"
+                                          th:text="${user.role?.name() ?: 'N/A'}">ROLE</span>
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               th:checked="${user.enabled}"
+                                               th:onchange="'toggleUserStatus(' + ${user.id} + ', this.checked)'">
+                                        <label class="form-check-label">
+                                            <span th:text="${user.enabled} ? 'Actif' : 'Inactif'">Statut</span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'dd/MM/yyyy') : 'N/A'}">01/01/2024</span>
+                                </td>
+                                <td>
+                                    <span th:text="${user.lastLogin != null ? #temporals.format(user.lastLogin, 'dd/MM/yyyy HH:mm') : 'Jamais'}">Jamais</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/admin/users/edit/' + ${user.id}}" 
+                                           class="btn btn-outline-primary" 
+                                           title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-outline-info" 
+                                                th:onclick="'showUserDetails(' + ${user.id} + ')'"
+                                                title="Détails">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" 
+                                                th:onclick="'deleteUser(' + ${user.id} + ', \'' + ${user.fullName} + '\')'"
+                                                title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Empty state -->
+                            <tr th:if="${users.content.empty}">
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-people display-1 text-muted mb-3"></i>
+                                        <h5 class="text-muted">Aucun utilisateur trouvé</h5>
+                                        <p class="text-muted">Essayez de modifier vos critères de recherche</p>
+                                        <a href="/admin/users/add" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle me-2"></i>Créer le premier utilisateur
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="card-footer" th:if="${users.totalPages > 1}">
+                <nav aria-label="User pagination">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                            <a class="page-link" 
+                               th:href="@{/admin/users(page=${users.number - 1}, size=${users.size}, search=${search}, roleFilter=${roleFilter})}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        
+                        <li th:each="pageNum : ${#numbers.sequence(0, users.totalPages - 1)}" 
+                            class="page-item" 
+                            th:classappend="${pageNum == users.number} ? 'active'">
+                            <a class="page-link" 
+                               th:href="@{/admin/users(page=${pageNum}, size=${users.size}, search=${search}, roleFilter=${roleFilter})}"
+                               th:text="${pageNum + 1}">1</a>
+                        </li>
+                        
+                        <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                            <a class="page-link" 
+                               th:href="@{/admin/users(page=${users.number + 1}, size=${users.size}, search=${search}, roleFilter=${roleFilter})}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="text-center mt-2">
+                    <small class="text-muted">
+                        Affichage de <span th:text="${users.numberOfElements}">10</span> sur 
+                        <span th:text="${users.totalElements}">100</span> utilisateurs
+                        (Page <span th:text="${users.number + 1}">1</span> sur <span th:text="${users.totalPages}">10</span>)
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div class="modal fade" id="userDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Détails de l'Utilisateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="userDetailsContent">
+                    <!-- Content loaded via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function userManagement() {
+    return {
+        selectedUsers: [],
+        
+        toggleUserSelection(userId, isSelected) {
+            if (isSelected) {
+                if (!this.selectedUsers.includes(userId)) {
+                    this.selectedUsers.push(userId);
+                }
+            } else {
+                this.selectedUsers = this.selectedUsers.filter(id => id !== userId);
+            }
+        },
+        
+        toggleAllUsers(selectAll) {
+            const checkboxes = document.querySelectorAll('.user-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll;
+                this.toggleUserSelection(checkbox.value, selectAll);
+            });
+        },
+        
+        selectAllUsers() {
+            this.toggleAllUsers(true);
+        },
+        
+        clearSelection() {
+            this.toggleAllUsers(false);
+        },
+        
+        bulkAction(action) {
+            if (this.selectedUsers.length === 0) return;
+            
+            let message = '';
+            switch(action) {
+                case 'activate':
+                    message = `Activer ${this.selectedUsers.length} utilisateur(s) ?`;
+                    break;
+                case 'deactivate':
+                    message = `Désactiver ${this.selectedUsers.length} utilisateur(s) ?`;
+                    break;
+                case 'delete':
+                    message = `Supprimer définitivement ${this.selectedUsers.length} utilisateur(s) ?`;
+                    break;
+            }
+            
+            if (confirm(message)) {
+                fetch('/admin/users/bulk', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: action,
+                        userIds: this.selectedUsers
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`Opération réussie: ${data.successCount} utilisateur(s) traité(s)`);
+                        window.location.reload();
+                    } else {
+                        alert('Erreur lors de l\'opération: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Erreur lors de l\'opération en lot');
+                });
+            }
+        }
+    }
+}
+
+function toggleUserStatus(userId, enabled) {
+    fetch(`/admin/users/toggle-status/${userId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the label
+            const row = document.getElementById(`user-row-${userId}`);
+            const label = row.querySelector('.form-check-label');
+            label.textContent = data.enabled ? 'Actif' : 'Inactif';
+            
+            // Show success message
+            showToast(data.message, 'success');
+        } else {
+            // Revert the checkbox
+            const checkbox = event.target;
+            checkbox.checked = !enabled;
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        // Revert the checkbox
+        const checkbox = event.target;
+        checkbox.checked = !enabled;
+        showToast('Erreur lors du changement de statut', 'error');
+    });
+}
+
+function deleteUser(userId, userName) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?\n\nCette action est irréversible.`)) {
+        fetch(`/admin/users/delete/${userId}`, {
+            method: 'POST'
+        })
+        .then(response => {
+            if (response.ok) {
+                showToast('Utilisateur supprimé avec succès', 'success');
+                // Remove the row from table
+                document.getElementById(`user-row-${userId}`).remove();
+            } else {
+                showToast('Erreur lors de la suppression', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Erreur lors de la suppression', 'error');
+        });
+    }
+}
+
+function showUserDetails(userId) {
+    fetch(`/admin/users/${userId}/details`)
+    .then(response => response.json())
+    .then(user => {
+        const content = document.getElementById('userDetailsContent');
+        content.innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Informations Personnelles</h6>
+                    <table class="table table-sm">
+                        <tr><th>Nom complet:</th><td>${user.fullName || 'N/A'}</td></tr>
+                        <tr><th>Email:</th><td>${user.email}</td></tr>
+                        <tr><th>Rôle:</th><td><span class="badge bg-primary">${user.role}</span></td></tr>
+                        <tr><th>Statut:</th><td><span class="badge ${user.enabled ? 'bg-success' : 'bg-danger'}">${user.enabled ? 'Actif' : 'Inactif'}</span></td></tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Informations d'Activité</h6>
+                    <table class="table table-sm">
+                        <tr><th>Date création:</th><td>${user.createdAt || 'N/A'}</td></tr>
+                        <tr><th>Dernière connexion:</th><td>${user.lastLogin || 'Jamais'}</td></tr>
+                        <tr><th>Nombre de connexions:</th><td>${user.loginCount || 0}</td></tr>
+                    </table>
+                </div>
+            </div>
+        `;
+        
+        const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
+        modal.show();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Erreur lors du chargement des détails', 'error');
+    });
+}
+
+function showToast(message, type = 'info') {
+    // Simple toast implementation
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.admin-page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: -2rem -15px 0 -15px;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-description {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.breadcrumb-item a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: white;
+}
+
+.stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--stats-color, #6c757d);
+}
+
+.stats-primary::before { --stats-color: #0d6efd; }
+.stats-success::before { --stats-color: #198754; }
+.stats-warning::before { --stats-color: #ffc107; }
+.stats-info::before { --stats-color: #0dcaf0; }
+
+.stats-content {
+    display: flex;
+    align-items: center;
+}
+
+.stats-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    background: var(--stats-color, #6c757d);
+    margin-right: 16px;
+}
+
+.stats-info h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #2d3748;
+}
+
+.stats-info p {
+    margin: 0;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+.search-filter-section .card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.bulk-actions-section .card {
+    border-color: #0d6efd !important;
+    background: #f8f9ff;
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table thead {
+    background: #343a40;
+    color: white;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+.empty-state {
+    padding: 3rem 2rem;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.table-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.pagination-sm .page-link {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .admin-page-header .col-lg-4 {
+        text-align: center !important;
+        margin-top: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.125rem 0.25rem;
+        font-size: 0.7rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+</body>
+</html>

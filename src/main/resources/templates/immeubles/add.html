@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Nouvel Immeuble - SénégalImmo', ~{::main})}">
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center justify-content-center mb-4">
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+                            <i class="bi bi-building-add fs-1 text-white"></i>
+                        </div>
+                        <div class="text-start">
+                            <h1 class="display-5 fw-bold mb-1">Nouvel Immeuble</h1>
+                            <p class="lead mb-0">Ajouter un nouvel immeuble à votre patrimoine</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulaire d'ajout -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-building me-2"></i>
+                                Informations de l'immeuble
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form th:action="@{/immeubles/save}" method="post" th:object="${immeuble}">
+                                <div class="row g-3">
+                                    <!-- Nom de l'immeuble -->
+                                    <div class="col-md-6">
+                                        <label for="nom" class="form-label fw-bold">
+                                            <i class="bi bi-building me-1"></i>Nom de l'immeuble *
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control form-control-lg" 
+                                               id="nom" 
+                                               th:field="*{nom}"
+                                               placeholder="Ex: Résidence Almadies Premium"
+                                               required>
+                                        <div class="form-text">Nom distinctif de votre immeuble</div>
+                                    </div>
+                                    
+                                    <!-- Ville/Quartier -->
+                                    <div class="col-md-6">
+                                        <label for="quartier" class="form-label fw-bold">
+                                            <i class="bi bi-geo-alt me-1"></i>Quartier/Ville *
+                                        </label>
+                                        <select class="form-select form-select-lg" id="quartier" name="quartier" required>
+                                            <option value="">Sélectionner un quartier</option>
+                                            <optgroup label="Dakar Centre">
+                                                <option value="Plateau">Plateau</option>
+                                                <option value="Médina">Médina</option>
+                                                <option value="Point E">Point E</option>
+                                                <option value="Fann">Fann</option>
+                                            </optgroup>
+                                            <optgroup label="Dakar Corniche">
+                                                <option value="Almadies">Almadies</option>
+                                                <option value="Ngor">Ngor</option>
+                                                <option value="Ouakam">Ouakam</option>
+                                                <option value="Yoff">Yoff</option>
+                                            </optgroup>
+                                            <optgroup label="Dakar Résidentiel">
+                                                <option value="Mermoz">Mermoz</option>
+                                                <option value="Sacré-Cœur">Sacré-Cœur</option>
+                                                <option value="Liberté 6">Liberté 6</option>
+                                                <option value="HLM">HLM</option>
+                                            </optgroup>
+                                            <optgroup label="Banlieue">
+                                                <option value="Pikine">Pikine</option>
+                                                <option value="Guédiawaye">Guédiawaye</option>
+                                                <option value="Parcelles Assainies">Parcelles Assainies</option>
+                                                <option value="Keur Massar">Keur Massar</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Adresse complète -->
+                                    <div class="col-12">
+                                        <label for="adresse" class="form-label fw-bold">
+                                            <i class="bi bi-house me-1"></i>Adresse complète *
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="adresse" 
+                                                  th:field="*{adresse}"
+                                                  rows="2" 
+                                                  placeholder="Ex: VDN, Route des Almadies, en face de l'Institut Français"
+                                                  required></textarea>
+                                    </div>
+                                    
+                                    <!-- Description -->
+                                    <div class="col-12">
+                                        <label for="description" class="form-label fw-bold">
+                                            <i class="bi bi-card-text me-1"></i>Description
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="description" 
+                                                  th:field="*{description}"
+                                                  rows="3" 
+                                                  placeholder="Décrivez votre immeuble : standing, vues, proximités..."></textarea>
+                                        <div class="form-text">Mettez en valeur les atouts de votre immeuble</div>
+                                    </div>
+                                    
+                                    <!-- Équipements -->
+                                    <div class="col-12">
+                                        <label class="form-label fw-bold">
+                                            <i class="bi bi-gear me-1"></i>Équipements et services
+                                        </label>
+                                        <div class="row g-2 mt-1">
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Parking gardé" id="parking">
+                                                    <label class="form-check-label" for="parking">Parking gardé</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Ascenseur" id="ascenseur">
+                                                    <label class="form-check-label" for="ascenseur">Ascenseur</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Générateur" id="generateur">
+                                                    <label class="form-check-label" for="generateur">Générateur</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Piscine" id="piscine">
+                                                    <label class="form-check-label" for="piscine">Piscine</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Gardiennage 24h" id="gardiennage">
+                                                    <label class="form-check-label" for="gardiennage">Gardiennage 24h</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Climatisation centrale" id="clim">
+                                                    <label class="form-check-label" for="clim">Climatisation centrale</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Aire de jeux" id="jeux">
+                                                    <label class="form-check-label" for="jeux">Aire de jeux</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="equipements" value="Mosquée" id="mosquee">
+                                                    <label class="form-check-label" for="mosquee">Mosquée</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Boutons d'action -->
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <div class="d-flex gap-3 justify-content-end">
+                                            <a th:href="@{/immeubles}" class="btn btn-outline-secondary btn-lg">
+                                                <i class="bi bi-arrow-left me-2"></i>Annuler
+                                            </a>
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-check-circle me-2"></i>Enregistrer l'immeuble
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

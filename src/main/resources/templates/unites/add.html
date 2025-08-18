@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Ajouter une Unité - SénégalImmo', ~{::main})}">
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center justify-content-center mb-4">
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+                            <i class="bi bi-door-open fs-1 text-white"></i>
+                        </div>
+                        <div class="text-start">
+                            <h1 class="display-5 fw-bold mb-1">Nouvelle unité</h1>
+                            <p class="lead mb-0" th:if="${selectedImmeuble}" th:text="'dans ' + ${selectedImmeuble.nom}">
+                                Ajouter une unité de location
+                            </p>
+                            <p class="lead mb-0" th:unless="${selectedImmeuble}">
+                                Ajouter une unité de location
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulaire d'ajout -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Informations de l'unité
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form th:action="@{/unites/save}" method="post" th:object="${unite}">
+                                <div class="row g-3">
+                                    <!-- Immeuble -->
+                                    <div class="col-12">
+                                        <label for="immeubleId" class="form-label fw-bold">
+                                            <i class="bi bi-building me-1"></i>Immeuble *
+                                        </label>
+                                        <select class="form-select form-select-lg" id="immeubleId" name="immeubleId" required>
+                                            <option value="">Sélectionner un immeuble</option>
+                                            <option th:each="immeuble : ${immeubles}" 
+                                                    th:value="${immeuble.id}" 
+                                                    th:text="${immeuble.nom} + ' - ' + ${immeuble.adresse}"
+                                                    th:selected="${selectedImmeuble != null and selectedImmeuble.id == immeuble.id}">
+                                                Nom Immeuble - Adresse
+                                            </option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Numéro de l'unité -->
+                                    <div class="col-md-6">
+                                        <label for="numero" class="form-label fw-bold">
+                                            <i class="bi bi-hash me-1"></i>Numéro de l'unité *
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control form-control-lg" 
+                                               id="numero" 
+                                               th:field="*{numero}"
+                                               placeholder="Ex: 101, A1, RDC-1"
+                                               required>
+                                    </div>
+                                    
+                                    <!-- Nombre de pièces -->
+                                    <div class="col-md-6">
+                                        <label for="pieces" class="form-label fw-bold">
+                                            <i class="bi bi-grid me-1"></i>Nombre de pièces *
+                                        </label>
+                                        <select class="form-select form-select-lg" id="pieces" th:field="*{pieces}" required>
+                                            <option value="">Choisir</option>
+                                            <option value="1">1 pièce (Studio)</option>
+                                            <option value="2">2 pièces</option>
+                                            <option value="3">3 pièces</option>
+                                            <option value="4">4 pièces</option>
+                                            <option value="5">5 pièces</option>
+                                            <option value="6">6 pièces et plus</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Surface -->
+                                    <div class="col-md-6">
+                                        <label for="surface" class="form-label fw-bold">
+                                            <i class="bi bi-rulers me-1"></i>Surface (m²) *
+                                        </label>
+                                        <input type="number" 
+                                               class="form-control form-control-lg" 
+                                               id="surface" 
+                                               th:field="*{surface}"
+                                               placeholder="Ex: 45"
+                                               min="1"
+                                               step="0.1"
+                                               required>
+                                    </div>
+                                    
+                                    <!-- Loyer mensuel -->
+                                    <div class="col-md-6">
+                                        <label for="loyer" class="form-label fw-bold">
+                                            <i class="bi bi-cash-stack me-1"></i>Loyer mensuel (FCFA) *
+                                        </label>
+                                        <input type="number" 
+                                               class="form-control form-control-lg" 
+                                               id="loyer" 
+                                               th:field="*{loyer}"
+                                               placeholder="Ex: 400000"
+                                               min="0"
+                                               step="1000"
+                                               required>
+                                    </div>
+                                    
+                                    <!-- Statut -->
+                                    <div class="col-12">
+                                        <label for="statut" class="form-label fw-bold">
+                                            <i class="bi bi-info-circle me-1"></i>Statut de l'unité
+                                        </label>
+                                        <select class="form-select form-select-lg" id="statut" th:field="*{statut}">
+                                            <option value="disponible">Disponible</option>
+                                            <option value="occupe">Occupée</option>
+                                            <option value="maintenance">En maintenance</option>
+                                            <option value="renovation">En rénovation</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Boutons d'action -->
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <div class="d-flex gap-3 justify-content-end">
+                                            <a th:href="@{/unites}" class="btn btn-outline-secondary btn-lg">
+                                                <i class="bi bi-arrow-left me-2"></i>Annuler
+                                            </a>
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-check-circle me-2"></i>Créer l'unité
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

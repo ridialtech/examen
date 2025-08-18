@@ -1,33 +1,248 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Gestion des Contrats - ImmoGest', ~{::content})}">
 <head>
-    <title>Liste des contrats</title>
+    <title>Gestion des Contrats - ImmoGest</title>
 </head>
 <body>
-<div>
-    <h1 class="mb-4">Contrats</h1>
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>Unité</th>
-            <th>Locataire</th>
-            <th>Début</th>
-            <th>Fin</th>
-            <th>Montant</th>
+<div th:fragment="content" class="container my-4">
+    <!-- Messages flash -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="c : ${contrats}">
-            <td th:text="${c.uniteLocation != null ? c.uniteLocation.numero : ''}"></td>
-            <td th:text="${c.locataire != null ? c.locataire.nom : ''}"></td>
-            <td th:text="${c.dateDebut}"></td>
-            <td th:text="${c.dateFin}"></td>
-            <td th:text="${c.montant}"></td>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-file-text text-warning"></i> Gestion des Contrats</h1>
+        <a th:href="@{/contrats/new}" class="btn btn-warning" sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+            <i class="bi bi-plus-circle"></i> Nouveau Contrat
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Liste des Contrats
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${contrats != null and !contrats.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th><i class="bi bi-door-open"></i> Unité</th>
+                                        <th><i class="bi bi-person"></i> Locataire</th>
+                                        <th><i class="bi bi-calendar-event"></i> Période</th>
+                                        <th><i class="bi bi-cash-stack"></i> Montant</th>
+                                        <th><i class="bi bi-info-circle"></i> Statut</th>
+                                        <th><i class="bi bi-gear"></i> Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="contrat : ${contrats}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-door-open text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold">Unité <span th:text="${contrat.uniteLocation?.numero ?: 'N/A'}">101</span></div>
+                                                    <small class="text-muted" th:text="${contrat.uniteLocation?.immeuble?.nom ?: 'Immeuble'}">Nom Immeuble</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                     style="width: 35px; height: 35px;">
+                                                    <span th:text="${#strings.substring(contrat.locataire?.nom ?: 'X', 0, 1)}">M</span>
+                                                </div>
+                                                <div>
+                                                    <div th:text="${contrat.locataire?.nom ?: 'Nom inconnu'}">Nom Locataire</div>
+                                                    <small class="text-muted" th:text="${contrat.locataire?.email ?: ''}">Email</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <div><i class="bi bi-calendar-plus text-success"></i> <span th:text="${#temporals.format(contrat.dateDebut, 'dd/MM/yyyy')}">01/01/2024</span></div>
+                                                <div><i class="bi bi-calendar-minus text-danger"></i> <span th:text="${#temporals.format(contrat.dateFin, 'dd/MM/yyyy')}">31/12/2024</span></div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-primary" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA/mois'">600,000 FCFA/mois</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${#temporals.createNow().isBefore(contrat.dateFin)} ? 'bg-success' : 'bg-danger'"
+                                                  th:text="${#temporals.createNow().isBefore(contrat.dateFin)} ? 'Actif' : 'Expiré'">Actif</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a th:href="@{/contrats/{id}/view(id=${contrat.id})}" class="btn btn-outline-primary btn-sm" title="Voir détails">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a th:href="@{/contrats/{id}/edit(id=${contrat.id})}" 
+                                                   class="btn btn-outline-warning btn-sm" 
+                                                   sec:authorize="hasAnyRole('ADMIN', 'OWNER')"
+                                                   title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-outline-success btn-sm" 
+                                                        sec:authorize="hasAnyRole('ADMIN', 'OWNER')"
+                                                        title="Renouveler"
+                                                        onclick="renewContract([[${contrat.id}]])">
+                                                    <i class="bi bi-arrow-repeat"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                        sec:authorize="hasRole('ADMIN')"
+                                                        title="Supprimer"
+                                                        onclick="confirmDelete([[${contrat.id}]])">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Message si aucun contrat -->
+                    <div th:if="${contrats == null or contrats.isEmpty()}" class="text-center py-5">
+                        <i class="bi bi-file-text display-1 text-muted"></i>
+                        <h4 class="mt-3 text-muted">Aucun contrat trouvé</h4>
+                        <p class="text-muted">Commencez par créer votre premier contrat de location.</p>
+                        <a th:href="@{/contrats/new}" class="btn btn-warning" sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                            <i class="bi bi-plus-circle"></i> Nouveau Contrat
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        </tr>
-        </tbody>
-    </table>
+    <!-- Statistiques des contrats -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-check-circle display-6"></i>
+                    <h4 th:text="${contrats != null ? contrats.stream().filter(c -> #temporals.createNow().isBefore(c.dateFin)).count() : 0}">0</h4>
+                    <p class="mb-0">Contrats Actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-x-circle display-6"></i>
+                    <h4 th:text="${contrats != null ? contrats.stream().filter(c -> #temporals.createNow().isAfter(c.dateFin)).count() : 0}">0</h4>
+                    <p class="mb-0">Contrats Expirés</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary text-white text-center">
+                <div class="card-body">
+                    <i class="bi bi-cash-stack display-6"></i>
+                    <h4 th:text="${#numbers.formatInteger(contrats != null ? contrats.stream().mapToDouble(c -> c.montant).sum() : 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</h4>
+                    <p class="mb-0">Revenus Mensuels</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer ce contrat ?</p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Attention :</strong> Cette action libérera automatiquement l'unité de location et ne peut pas être annulée.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de renouvellement -->
+<div class="modal fade" id="renewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-arrow-repeat text-success me-2"></i>
+                    Renouveler le contrat
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Choisissez la durée du renouvellement :</p>
+                <form id="renewForm" method="post">
+                    <div class="mb-3">
+                        <label for="dureeEnMois" class="form-label">Durée en mois</label>
+                        <select class="form-select" id="dureeEnMois" name="dureeEnMois" required>
+                            <option value="">Choisir la durée...</option>
+                            <option value="3">3 mois</option>
+                            <option value="6">6 mois</option>
+                            <option value="12">12 mois (1 an)</option>
+                            <option value="24">24 mois (2 ans)</option>
+                            <option value="36">36 mois (3 ans)</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Le nouveau contrat commencera automatiquement le lendemain de la fin du contrat actuel.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" form="renewForm" class="btn btn-success">
+                    <i class="bi bi-arrow-repeat me-2"></i>Renouveler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(contratId) {
+    document.getElementById('deleteForm').action = '/contrats/' + contratId + '/delete';
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+function renewContract(contratId) {
+    document.getElementById('renewForm').action = '/contrats/' + contratId + '/renew';
+    new bootstrap.Modal(document.getElementById('renewModal')).show();
+}
+</script>
 </body>
 </html>

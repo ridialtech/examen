@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Détails du Contrat - ImmoGest', ~{::content})}">
+<head>
+    <title>Détails du Contrat - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content" class="container my-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Informations principales du contrat -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-file-text me-2"></i>
+                            Contrat de Location
+                        </h4>
+                        <div>
+                            <span class="badge" 
+                                  th:classappend="${isActif} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${isActif} ? 'ACTIF' : 'INACTIF'">ACTIF</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-person me-2"></i>Locataire
+                            </h6>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                     style="width: 45px; height: 45px;">
+                                    <span th:text="${#strings.substring(contrat.locataire?.nom ?: 'X', 0, 1)}">M</span>
+                                </div>
+                                <div>
+                                    <div class="fw-bold" th:text="${contrat.locataire?.nom ?: 'Nom inconnu'}">Nom Locataire</div>
+                                    <small class="text-muted" th:text="${contrat.locataire?.email ?: ''}">email@exemple.com</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-door-open me-2"></i>Unité de Location
+                            </h6>
+                            <div>
+                                <div class="fw-bold">Unité <span th:text="${contrat.uniteLocation?.numero ?: 'N/A'}">101</span></div>
+                                <small class="text-muted" th:text="${contrat.uniteLocation?.immeuble?.nom ?: 'Immeuble'}">Nom Immeuble</small>
+                                <br>
+                                <small class="text-muted">
+                                    <i class="bi bi-rulers me-1"></i><span th:text="${contrat.uniteLocation?.surface ?: 0}">45</span> m² • 
+                                    <i class="bi bi-grid me-1"></i><span th:text="${contrat.uniteLocation?.pieces ?: 0}">2</span> pièces
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-calendar-plus me-2 text-success"></i>Date de Début
+                            </h6>
+                            <div class="fw-bold" th:text="${#temporals.format(contrat.dateDebut, 'dd MMMM yyyy', new java.util.Locale('fr'))}">01 janvier 2024</div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-calendar-minus me-2 text-danger"></i>Date de Fin
+                            </h6>
+                            <div class="fw-bold" th:text="${#temporals.format(contrat.dateFin, 'dd MMMM yyyy', new java.util.Locale('fr'))}">31 décembre 2024</div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-cash-stack me-2 text-warning"></i>Montant Mensuel
+                            </h6>
+                            <div class="fw-bold text-warning" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA'">600,000 FCFA</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="text-muted mb-3">Informations Supplémentaires</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">Durée du contrat :</small>
+                                <div class="fw-bold" th:text="${dureeContrat} + ' mois'">12 mois</div>
+                            </div>
+                            <div class="col-md-6" th:if="${isActif}">
+                                <small class="text-muted">Temps écoulé :</small>
+                                <div class="fw-bold" th:text="${tempsEcoule} + ' mois'">3 mois</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mt-3" style="height: 10px;" th:if="${isActif}">
+                            <div class="progress-bar bg-warning" 
+                                 th:style="'width: ' + ${dureeContrat > 0 ? (tempsEcoule * 100 / dureeContrat) : 0} + '%'"
+                                 role="progressbar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions du contrat -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear me-2"></i>Actions du Contrat
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a th:href="@{/contrats/{id}/edit(id=${contrat.id})}" 
+                           class="btn btn-warning" 
+                           sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                            <i class="bi bi-pencil me-2"></i>Modifier
+                        </a>
+                        
+                        <button type="button" 
+                                class="btn btn-success" 
+                                sec:authorize="hasAnyRole('ADMIN', 'OWNER')"
+                                th:if="${isActif}"
+                                onclick="renewContract([[${contrat.id}]])">
+                            <i class="bi bi-arrow-repeat me-2"></i>Renouveler
+                        </button>
+                        
+                        <a th:href="@{/paiements?contratId={id}(id=${contrat.id})}" class="btn btn-info">
+                            <i class="bi bi-credit-card me-2"></i>Voir les Paiements
+                        </a>
+                        
+                        <button type="button" 
+                                class="btn btn-danger" 
+                                sec:authorize="hasRole('ADMIN')"
+                                onclick="confirmDelete([[${contrat.id}]])">
+                            <i class="bi bi-trash me-2"></i>Supprimer
+                        </button>
+                        
+                        <a th:href="@{/contrats}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Retour à la Liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar avec résumé -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calculator me-2"></i>Résumé Financier
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                <h6 class="text-warning mb-1">Loyer Mensuel</h6>
+                                <h4 class="mb-0 text-warning" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA'">600,000 FCFA</h4>
+                            </div>
+                        </div>
+                        
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                <h6 class="text-primary mb-1">Revenus Annuels</h6>
+                                <h5 class="mb-0 text-primary" th:text="${#numbers.formatInteger(contrat.montant * 12, 0, 'DEFAULT')} + ' FCFA'">7,200,000 FCFA</h5>
+                            </div>
+                        </div>
+                        
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                <h6 class="text-success mb-1">Total Contrat</h6>
+                                <h5 class="mb-0 text-success" th:text="${#numbers.formatInteger(contrat.montant * dureeContrat, 0, 'DEFAULT')} + ' FCFA'">7,200,000 FCFA</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations de l'unité -->
+            <div class="card mt-4" th:if="${contrat.uniteLocation != null}">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-house me-2"></i>Détails de l'Unité
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Immeuble :</strong>
+                        <div th:text="${contrat.uniteLocation.immeuble?.nom}">Nom Immeuble</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Adresse :</strong>
+                        <div th:text="${contrat.uniteLocation.immeuble?.adresse}">Adresse</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Surface :</strong>
+                            <div th:text="${contrat.uniteLocation.surface} + ' m²'">45 m²</div>
+                        </div>
+                        <div class="col-6">
+                            <strong>Pièces :</strong>
+                            <div th:text="${contrat.uniteLocation.pieces}">2</div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a th:href="@{/immeubles/{id}/view(id=${contrat.uniteLocation.immeuble?.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-building me-1"></i>Voir l'Immeuble
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer ce contrat ?</p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Attention :</strong> Cette action libérera automatiquement l'unité de location et ne peut pas être annulée.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de renouvellement -->
+<div class="modal fade" id="renewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-arrow-repeat text-success me-2"></i>
+                    Renouveler le contrat
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Choisissez la durée du renouvellement :</p>
+                <form id="renewForm" method="post">
+                    <div class="mb-3">
+                        <label for="dureeEnMois" class="form-label">Durée en mois</label>
+                        <select class="form-select" id="dureeEnMois" name="dureeEnMois" required>
+                            <option value="">Choisir la durée...</option>
+                            <option value="3">3 mois</option>
+                            <option value="6">6 mois</option>
+                            <option value="12">12 mois (1 an)</option>
+                            <option value="24">24 mois (2 ans)</option>
+                            <option value="36">36 mois (3 ans)</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Le nouveau contrat commencera automatiquement le lendemain de la fin du contrat actuel.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" form="renewForm" class="btn btn-success">
+                    <i class="bi bi-arrow-repeat me-2"></i>Renouveler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(contratId) {
+    document.getElementById('deleteForm').action = '/contrats/' + contratId + '/delete';
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+function renewContract(contratId) {
+    document.getElementById('renewForm').action = '/contrats/' + contratId + '/renew';
+    new bootstrap.Modal(document.getElementById('renewModal')).show();
+}
+</script>
+</body>
+</html>

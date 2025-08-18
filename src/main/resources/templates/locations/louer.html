@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Créer un Contrat de Location</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{layout :: layout}">
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">
+                    <i class="fas fa-file-signature"></i> Créer un Contrat de Location
+                </h1>
+            </div>
+        </div>
+
+        <!-- Informations de l'unité -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-building"></i> Informations du Logement
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary" th:text="${unite.immeuble?.nom}"></h6>
+                                <p class="mb-1">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span th:text="${unite.immeuble?.adresse}"></span>
+                                </p>
+                                <p class="mb-1">
+                                    <i class="fas fa-door-open"></i>
+                                    Unité numéro <strong th:text="${unite.numero}"></strong>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <div class="bg-light p-3 rounded">
+                                            <i class="fas fa-expand-arrows-alt text-info fa-2x"></i>
+                                            <h5 class="mt-2 mb-0" th:text="${unite.surface}"></h5>
+                                            <small>m²</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="bg-light p-3 rounded">
+                                            <i class="fas fa-door-closed text-warning fa-2x"></i>
+                                            <h5 class="mt-2 mb-0" th:text="${unite.pieces}"></h5>
+                                            <small>pièces</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="bg-light p-3 rounded">
+                                            <i class="fas fa-euro-sign text-success fa-2x"></i>
+                                            <h5 class="mt-2 mb-0" th:text="${unite.loyer}"></h5>
+                                            <small>€/mois</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de contrat -->
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-contract"></i> Détails du Contrat
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/locations/louer}" method="post">
+                            <input type="hidden" name="uniteId" th:value="${unite.id}">
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label for="locataireId" class="form-label">
+                                        <i class="fas fa-user"></i> Sélectionner le Locataire *
+                                    </label>
+                                    <select class="form-select" id="locataireId" name="locataireId" required>
+                                        <option value="">-- Choisir un locataire --</option>
+                                        <option th:each="locataire : ${locataires}" 
+                                                th:value="${locataire.id}" 
+                                                th:text="${locataire.nom + ' (' + locataire.email + ')'}">
+                                        </option>
+                                    </select>
+                                    <div class="form-text">
+                                        Si le locataire n'est pas dans la liste, 
+                                        <a href="/locataires/new" target="_blank">créez-le d'abord</a>.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="dateDebut" class="form-label">
+                                        <i class="fas fa-calendar-alt"></i> Date de début *
+                                    </label>
+                                    <input type="date" class="form-control" id="dateDebut" name="dateDebut" 
+                                           required th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="dateFin" class="form-label">
+                                        <i class="fas fa-calendar-check"></i> Date de fin *
+                                    </label>
+                                    <input type="date" class="form-control" id="dateFin" name="dateFin" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="montant" class="form-label">
+                                        <i class="fas fa-euro-sign"></i> Montant du loyer (€) *
+                                    </label>
+                                    <input type="number" class="form-control" id="montant" name="montant" 
+                                           th:value="${unite.loyer}" step="0.01" min="0" required>
+                                    <div class="form-text">Montant suggéré basé sur l'unité</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Durée suggérée</label>
+                                    <div class="btn-group w-100" role="group">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                                onclick="setDuration(6)">6 mois</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                                onclick="setDuration(12)">1 an</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                                onclick="setDuration(24)">2 ans</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>Information :</strong> Ce contrat liera le locataire à cette unité 
+                                        pour la période spécifiée. L'unité sera automatiquement marquée comme occupée.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="btn-group w-100" role="group">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-check"></i> Créer le Contrat
+                                        </button>
+                                        <a href="/locations/" class="btn btn-secondary">
+                                            <i class="fas fa-times"></i> Annuler
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function setDuration(months) {
+        const dateDebut = document.getElementById('dateDebut');
+        const dateFin = document.getElementById('dateFin');
+        
+        if (dateDebut.value) {
+            const debut = new Date(dateDebut.value);
+            debut.setMonth(debut.getMonth() + months);
+            dateFin.value = debut.toISOString().split('T')[0];
+        } else {
+            alert('Veuillez d\'abord sélectionner la date de début.');
+        }
+    }
+
+    // Auto-calculer la date de fin quand la date de début change
+    document.getElementById('dateDebut').addEventListener('change', function() {
+        const dateDebut = new Date(this.value);
+        const dateFin = document.getElementById('dateFin');
+        
+        // Suggérer 12 mois par défaut
+        dateDebut.setMonth(dateDebut.getMonth() + 12);
+        dateFin.value = dateDebut.toISOString().split('T')[0];
+        
+        // Réinitialiser pour la prochaine utilisation
+        dateDebut.setMonth(dateDebut.getMonth() - 12);
+    });
+</script>
+</body>
+</html>

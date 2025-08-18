@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Circuit de Location</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{layout :: layout}">
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">
+                    <i class="fas fa-home"></i>
+                    <span th:if="${userRole?.name() == 'ADMIN'}">Gestion des Locations - Administration</span>
+                    <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Mes Propriétés en Location</span>
+                    <span th:if="${userRole?.name() == 'LOCATAIRE'}">Recherche de Logements</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Messages d'alerte -->
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span th:switch="${param.error[0]}">
+                <span th:case="unite-not-found">Unité non trouvée</span>
+                <span th:case="unite-not-available">Cette unité n'est pas disponible</span>
+                <span th:case="access-denied">Accès refusé</span>
+                <span th:case="creation-failed">Erreur lors de la création</span>
+                <span th:case="*">Une erreur est survenue</span>
+            </span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Barre d'actions -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <a href="/locations/search" class="btn btn-outline-primary">
+                    <i class="fas fa-search"></i> Rechercher des Logements
+                </a>
+                <span sec:authorize="hasRole('TENANT')">
+                    <a href="/locations/mes-contrats" class="btn btn-info">
+                        <i class="fas fa-file-contract"></i> Mes Contrats
+                    </a>
+                </span>
+                <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                    <a href="/locations/expiration" class="btn btn-warning">
+                        <i class="fas fa-clock"></i> Contrats Expirant
+                    </a>
+                </span>
+            </div>
+        </div>
+
+        <!-- Unités disponibles -->
+        <div th:if="${unitesDisponibles != null && !unitesDisponibles.empty}" class="row mb-5">
+            <div class="col-12">
+                <h3 class="mb-3">
+                    <i class="fas fa-building"></i> 
+                    <span th:text="${userRole?.name() == 'PROPRIETAIRE' ? 'Mes Unités Disponibles' : 'Logements Disponibles'}"></span>
+                    <span class="badge bg-success" th:text="${unitesDisponibles.size()}"></span>
+                </h3>
+                
+                <div class="row">
+                    <div th:each="unite : ${unitesDisponibles}" class="col-lg-4 col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-door-open"></i>
+                                    Unité <span th:text="${unite.numero}"></span>
+                                    <span class="badge bg-light text-dark float-end">Disponible</span>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text mb-2">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span th:text="${unite.immeuble?.adresse}"></span>
+                                </p>
+                                <p class="card-text mb-2">
+                                    <i class="fas fa-expand-arrows-alt"></i>
+                                    <span th:text="${unite.surface}"></span> m²
+                                    - <span th:text="${unite.pieces}"></span> pièces
+                                </p>
+                                <p class="card-text mb-3">
+                                    <i class="fas fa-euro-sign"></i>
+                                    <strong th:text="${unite.loyer}"></strong> €/mois
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <div class="btn-group w-100" role="group">
+                                    <a th:href="@{/locations/unite/{id}/details(id=${unite.id})}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </a>
+                                    <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                                        <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}" 
+                                           class="btn btn-success btn-sm">
+                                            <i class="fas fa-key"></i> Louer
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contrats existants -->
+        <div th:if="${contrats != null && !contrats.empty}" class="row">
+            <div class="col-12">
+                <h3 class="mb-3">
+                    <i class="fas fa-file-contract"></i>
+                    <span th:if="${userRole?.name() == 'ADMIN'}">Tous les Contrats</span>
+                    <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Mes Contrats de Location</span>
+                    <span th:if="${userRole?.name() == 'LOCATAIRE'}">Mes Contrats</span>
+                    <span class="badge bg-primary" th:text="${contrats.size()}"></span>
+                </h3>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Unité</th>
+                                <th>Locataire</th>
+                                <th>Période</th>
+                                <th>Loyer</th>
+                                <th>Statut</th>
+                                <th sec:authorize="hasAnyRole('ADMIN', 'OWNER')">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="contrat : ${contrats}">
+                                <td>
+                                    <i class="fas fa-building"></i>
+                                    <span th:text="${contrat.uniteLocation?.immeuble?.nom + ' - ' + contrat.uniteLocation?.numero}"></span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-user"></i>
+                                    <span th:text="${contrat.locataire?.nom}"></span>
+                                </td>
+                                <td>
+                                    <small>
+                                        Du <span th:text="${#temporals.format(contrat.dateDebut, 'dd/MM/yyyy')}"></span><br>
+                                        Au <span th:text="${#temporals.format(contrat.dateFin, 'dd/MM/yyyy')}"></span>
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong th:text="${contrat.montant}"></strong> €
+                                </td>
+                                <td>
+                                    <span th:if="${contrat.dateFin.isAfter(#temporals.createNow())}" 
+                                          class="badge bg-success">Actif</span>
+                                    <span th:if="${contrat.dateFin.isBefore(#temporals.createNow())}" 
+                                          class="badge bg-secondary">Expiré</span>
+                                </td>
+                                <td sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a th:href="@{/contrats/{id}/view(id=${contrat.id})}" 
+                                           class="btn btn-outline-info" title="Voir">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <form th:if="${contrat.dateFin.isAfter(#temporals.createNow())}" 
+                                              th:action="@{/locations/contrat/{id}/renouveler(id=${contrat.id})}" 
+                                              method="post" class="d-inline">
+                                            <input type="hidden" name="dureeEnMois" value="12">
+                                            <button type="submit" class="btn btn-outline-success" 
+                                                    title="Renouveler (12 mois)" 
+                                                    onclick="return confirm('Renouveler ce contrat pour 12 mois ?')">
+                                                <i class="fas fa-redo"></i>
+                                            </button>
+                                        </form>
+                                        <form th:if="${contrat.dateFin.isAfter(#temporals.createNow())}"
+                                              th:action="@{/locations/contrat/{id}/resilier(id=${contrat.id})}" 
+                                              method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger" 
+                                                    title="Résilier" 
+                                                    onclick="return confirm('Êtes-vous sûr de vouloir résilier ce contrat ?')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message si pas de contrats -->
+        <div th:if="${contrats == null || contrats.empty}" class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">
+                        <span th:if="${userRole?.name() == 'ADMIN'}">Aucun contrat dans le système</span>
+                        <span th:if="${userRole?.name() == 'PROPRIETAIRE'}">Vous n'avez aucun contrat de location</span>
+                        <span th:if="${userRole?.name() == 'LOCATAIRE'}">Vous n'avez aucun contrat actif</span>
+                    </h4>
+                    <p class="text-muted">
+                        <span th:if="${userRole?.name() != 'LOCATAIRE'}">Commencez par louer une unité disponible.</span>
+                        <span th:if="${userRole?.name() == 'LOCATAIRE'}">Recherchez un logement qui vous convient.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

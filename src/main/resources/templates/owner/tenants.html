@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Gestion Locataires - ImmoGest', ~{::content})}">
+<head>
+    <title>Gestion Locataires - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content">
+    
+    <!-- Hero Section Tenants -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-info text-white rounded-circle p-3 me-3">
+                            <i class="bi bi-people fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Gestion des Locataires</h1>
+                            <p class="lead mb-0">Relations et performance de vos locataires</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="/locataires/new" class="btn btn-primary">
+                            <i class="bi bi-person-plus me-1"></i>Nouveau Locataire
+                        </a>
+                        <a href="/contrats/new" class="btn btn-outline-primary">
+                            <i class="bi bi-file-earmark-plus me-1"></i>Nouveau Contrat
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        
+        <!-- Tenant Metrics Overview -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-lg-6">
+                <div class="tenant-metric-card">
+                    <div class="metric-icon bg-primary">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 th:text="${tenantMetrics?.totalTenants ?: 0}">0</h3>
+                        <p>Locataires Actifs</p>
+                        <span class="trend text-success">
+                            <i class="bi bi-arrow-up"></i>
+                            <span th:text="${tenantMetrics?.newTenants ?: 0}">0</span> nouveaux ce mois
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="tenant-metric-card">
+                    <div class="metric-icon bg-success">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 th:text="${tenantMetrics?.averageTenancyDuration != null ? #numbers.formatDecimal(tenantMetrics.averageTenancyDuration, 1, 1) + ' ans' : '0 ans'}">0 ans</h3>
+                        <p>Durée Moyenne de Location</p>
+                        <span class="trend text-info">
+                            Rétention: <span th:text="${tenantMetrics?.tenantRetentionRate != null ? #numbers.formatDecimal(tenantMetrics.tenantRetentionRate, 1, 1) + '%' : '0%'}">0%</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="tenant-metric-card">
+                    <div class="metric-icon bg-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 th:text="${#lists.size(expiringContracts ?: {})}">0</h3>
+                        <p>Contrats Expirant</p>
+                        <span class="trend text-warning">
+                            <i class="bi bi-calendar"></i>
+                            Prochains 60 jours
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6">
+                <div class="tenant-metric-card">
+                    <div class="metric-icon bg-danger">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3 th:text="${tenantMetrics?.leavingTenants ?: 0}">0</h3>
+                        <p>Départs ce Mois</p>
+                        <span class="trend text-muted">
+                            Turnover rate: 
+                            <span th:text="${tenantMetrics?.totalTenants > 0 ? #numbers.formatDecimal((tenantMetrics.leavingTenants ?: 0) * 100.0 / tenantMetrics.totalTenants, 1, 1) + '%' : '0%'}">0%</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts for Expiring Contracts -->
+        <div class="row g-4 mb-5" th:if="${expiringContracts != null && !expiringContracts.isEmpty()}">
+            <div class="col-12">
+                <div class="alert-card border-warning">
+                    <div class="alert-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-x me-2"></i>
+                            Contrats Expirant Prochainement
+                        </h5>
+                    </div>
+                    <div class="alert-body">
+                        <div class="row g-3">
+                            <div class="col-lg-4" th:each="contrat : ${expiringContracts}">
+                                <div class="expiring-contract-card">
+                                    <div class="contract-header">
+                                        <div class="tenant-avatar">
+                                            <span th:text="${#strings.substring(contrat.locataire?.nom ?: 'L', 0, 1)}">L</span>
+                                        </div>
+                                        <div class="tenant-info">
+                                            <h6 class="mb-0" th:text="${contrat.locataire?.nom}">Nom Locataire</h6>
+                                            <small class="text-muted" th:text="'Unité ' + ${contrat.uniteLocation?.numero}">Unité 101</small>
+                                        </div>
+                                    </div>
+                                    <div class="contract-details">
+                                        <div class="detail-row">
+                                            <span>Fin de contrat:</span>
+                                            <span class="fw-bold text-warning" th:text="${#temporals.format(contrat.dateFin, 'dd/MM/yyyy')}">31/12/2024</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span>Loyer:</span>
+                                            <span class="fw-bold" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA'">500,000 FCFA</span>
+                                        </div>
+                                    </div>
+                                    <div class="contract-actions">
+                                        <a href="#" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-arrow-clockwise me-1"></i>Renouveler
+                                        </a>
+                                        <a href="#" class="btn btn-outline-info btn-sm">
+                                            <i class="bi bi-telephone me-1"></i>Contacter
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tenant List with Filters -->
+        <div class="row">
+            <div class="col-12">
+                <div class="tenants-list-card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-people me-2"></i>
+                                Liste des Locataires
+                            </h5>
+                            <div class="header-actions">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="searchTenant" placeholder="Rechercher un locataire...">
+                                    <button class="btn btn-outline-secondary" type="button">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Filters -->
+                        <div class="filters-section mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filterStatus">
+                                        <option value="all">Tous les statuts</option>
+                                        <option value="active">Actifs</option>
+                                        <option value="pending">En attente</option>
+                                        <option value="expired">Expirés</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filterProperty">
+                                        <option value="all">Toutes les propriétés</option>
+                                        <option value="residence-eden">Résidence Eden</option>
+                                        <option value="villa-almadies">Villa Almadies</option>
+                                        <option value="immeuble-plateau">Immeuble Plateau</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filterPaymentStatus">
+                                        <option value="all">Tous les paiements</option>
+                                        <option value="up-to-date">À jour</option>
+                                        <option value="late">En retard</option>
+                                        <option value="overdue">En souffrance</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="btn-group w-100" role="group">
+                                        <input type="radio" class="btn-check" name="viewType" id="cardView" checked>
+                                        <label class="btn btn-outline-primary" for="cardView">
+                                            <i class="bi bi-grid"></i>
+                                        </label>
+                                        <input type="radio" class="btn-check" name="viewType" id="tableView">
+                                        <label class="btn btn-outline-primary" for="tableView">
+                                            <i class="bi bi-list"></i>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tenants Grid View -->
+                        <div id="tenantsGrid" class="row g-4">
+                            <div class="col-xl-4 col-lg-6" th:each="tenant : ${tenants}">
+                                <div class="tenant-card">
+                                    <div class="tenant-header">
+                                        <div class="tenant-avatar-large">
+                                            <span th:text="${#strings.substring(tenant.nom ?: 'L', 0, 1)}">L</span>
+                                        </div>
+                                        <div class="tenant-status">
+                                            <span class="status-badge status-active">Actif</span>
+                                        </div>
+                                    </div>
+                                    <div class="tenant-info-section">
+                                        <h5 class="tenant-name" th:text="${tenant.nom}">Nom du Locataire</h5>
+                                        <p class="tenant-contact">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            <span th:text="${tenant.email}">email@example.com</span>
+                                        </p>
+                                        <p class="tenant-contact">
+                                            <i class="bi bi-telephone me-1"></i>
+                                            <span th:text="${tenant.telephone}">+221 77 123 45 67</span>
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- Current Contract Info -->
+                                    <div class="current-contract" th:if="${tenant.contratsActifs != null && !tenant.contratsActifs.isEmpty()}">
+                                        <h6 class="section-title">Contrat Actuel</h6>
+                                        <div class="contract-summary" th:with="contrat=${tenant.contratsActifs[0]}">
+                                            <div class="contract-property">
+                                                <i class="bi bi-building me-1"></i>
+                                                <span th:text="${contrat.uniteLocation?.immeuble?.nom}">Nom Propriété</span>
+                                                <small class="text-muted">- Unité <span th:text="${contrat.uniteLocation?.numero}">101</span></small>
+                                            </div>
+                                            <div class="contract-details-grid">
+                                                <div class="detail-item">
+                                                    <span class="detail-label">Loyer</span>
+                                                    <span class="detail-value text-success" th:text="${#numbers.formatInteger(contrat.montant, 0, 'DEFAULT')} + ' FCFA'">500,000 FCFA</span>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <span class="detail-label">Fin contrat</span>
+                                                    <span class="detail-value" th:text="${#temporals.format(contrat.dateFin, 'dd/MM/yyyy')}">31/12/2024</span>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <span class="detail-label">Durée restante</span>
+                                                    <span class="detail-value text-info" th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), contrat.dateFin)} + ' jours'">30 jours</span>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <span class="detail-label">Statut paiement</span>
+                                                    <span class="detail-value">
+                                                        <span class="badge bg-success">À jour</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Tenant Actions -->
+                                    <div class="tenant-actions">
+                                        <a href="#" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>Voir Profil
+                                        </a>
+                                        <a href="#" class="btn btn-outline-info btn-sm">
+                                            <i class="bi bi-chat me-1"></i>Message
+                                        </a>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#"><i class="bi bi-file-text me-2"></i>Historique</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="bi bi-receipt me-2"></i>Paiements</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="bi bi-tools me-2"></i>Demandes</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-warning" href="#"><i class="bi bi-exclamation-triangle me-2"></i>Avertissement</a></li>
+                                                <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-x-circle me-2"></i>Résilier</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="text-center py-5" th:if="${tenants == null || tenants.isEmpty()}">
+                            <div class="empty-state">
+                                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                                <h4 class="text-muted">Aucun locataire trouvé</h4>
+                                <p class="text-muted mb-4">Commencez par ajouter vos premiers locataires.</p>
+                                <a href="/locataires/new" class="btn btn-primary">
+                                    <i class="bi bi-person-plus me-2"></i>Ajouter un Locataire
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tenant Metric Cards */
+    .tenant-metric-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .tenant-metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .metric-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .metric-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    .metric-content p {
+        margin: 0;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .trend {
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    /* Alert Card */
+    .alert-card {
+        background: white;
+        border-radius: 12px;
+        border: 2px solid;
+        overflow: hidden;
+    }
+
+    .alert-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-body {
+        padding: 1.5rem;
+    }
+
+    /* Expiring Contract Cards */
+    .expiring-contract-card {
+        background: #fff;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .expiring-contract-card:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .contract-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .tenant-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+
+    .tenant-info h6 {
+        color: #333;
+        font-weight: 600;
+    }
+
+    .contract-details {
+        margin-bottom: 1rem;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .contract-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .contract-actions .btn {
+        flex: 1;
+    }
+
+    /* Tenants List Card */
+    .tenants-list-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+
+    .tenants-list-card .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .header-actions .input-group {
+        width: 300px;
+    }
+
+    /* Filters */
+    .filters-section {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    /* Tenant Cards */
+    .tenant-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tenant-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .tenant-header {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tenant-avatar-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+        border: 1px solid rgba(25, 135, 84, 0.2);
+    }
+
+    .tenant-info-section {
+        padding: 1.5rem;
+        border-bottom: 1px solid #f1f3f4;
+    }
+
+    .tenant-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .tenant-contact {
+        margin-bottom: 0.25rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .current-contract {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        flex-grow: 1;
+    }
+
+    .section-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contract-property {
+        margin-bottom: 1rem;
+        padding: 0.5rem;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+    }
+
+    .contract-details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        color: #666;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .tenant-actions {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: auto;
+    }
+
+    /* Form Controls */
+    .form-select, .form-control {
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Button Styles */
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-check:checked + .btn {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .tenant-metric-card {
+            padding: 1rem;
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .metric-content h3 {
+            font-size: 1.5rem;
+        }
+
+        .header-actions .input-group {
+            width: 100%;
+        }
+
+        .filters-section .row {
+            gap: 0.5rem;
+        }
+
+        .contract-details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tenant-actions {
+            flex-direction: column;
+        }
+
+        .tenant-actions .btn {
+            width: 100%;
+        }
+
+        .contract-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const searchInput = document.getElementById('searchTenant');
+        const filterStatus = document.getElementById('filterStatus');
+        const filterProperty = document.getElementById('filterProperty');
+        const filterPaymentStatus = document.getElementById('filterPaymentStatus');
+        const tenantsGrid = document.getElementById('tenantsGrid');
+        
+        function filterTenants() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusFilter = filterStatus.value;
+            const propertyFilter = filterProperty.value;
+            const paymentFilter = filterPaymentStatus.value;
+            
+            const tenantCards = tenantsGrid.children;
+            
+            Array.from(tenantCards).forEach(card => {
+                const tenantName = card.querySelector('.tenant-name').textContent.toLowerCase();
+                const tenantEmail = card.querySelector('.tenant-contact').textContent.toLowerCase();
+                
+                const searchMatch = searchTerm === '' || 
+                                  tenantName.includes(searchTerm) || 
+                                  tenantEmail.includes(searchTerm);
+                
+                // For now, show all cards that match search
+                // Additional filtering logic can be added based on actual data
+                if (searchMatch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // Event listeners
+        searchInput.addEventListener('input', filterTenants);
+        filterStatus.addEventListener('change', filterTenants);
+        filterProperty.addEventListener('change', filterTenants);
+        filterPaymentStatus.addEventListener('change', filterTenants);
+        
+        // View toggle functionality
+        const cardViewBtn = document.getElementById('cardView');
+        const tableViewBtn = document.getElementById('tableView');
+        
+        cardViewBtn.addEventListener('change', function() {
+            if (this.checked) {
+                // Switch to card view
+                tenantsGrid.className = 'row g-4';
+            }
+        });
+        
+        tableViewBtn.addEventListener('change', function() {
+            if (this.checked) {
+                // Switch to table view (would need additional implementation)
+                console.log('Table view selected');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

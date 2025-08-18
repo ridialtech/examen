@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Dashboard Admin - ImmoGest', ~{::content})}">
+<head>
+    <title>Dashboard Admin - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content">
+    <!-- Hero Section Admin avec Glass Morphism -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-warning text-dark rounded-circle p-3 me-3">
+                            <i class="bi bi-shield-check fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Dashboard Administrateur</h1>
+                            <p class="lead mb-0">Vue d'ensemble complète du système ImmoGest</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <button class="btn btn-light btn-lg btn-pulse">
+                        <i class="bi bi-plus-circle me-2"></i>Actions rapides
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Métriques principales (Loi de Miller - 7±2 éléments) -->
+            <div class="row g-4 mt-3">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <i class="bi bi-buildings display-4 mb-3"></i>
+                        <h3 class="fw-bold" th:text="${totalImmeubles}">0</h3>
+                        <p class="mb-0">Immeubles totaux</p>
+                        <small class="text-muted">+12% ce mois</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <i class="bi bi-door-open display-4 mb-3"></i>
+                        <h3 class="fw-bold" th:text="${totalUnites}">0</h3>
+                        <p class="mb-0">Unités totales</p>
+                        <small class="text-muted">+8% ce mois</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <i class="bi bi-people display-4 mb-3"></i>
+                        <h3 class="fw-bold" th:text="${totalLocataires}">0</h3>
+                        <p class="mb-0">Locataires actifs</p>
+                        <small class="text-muted">+15% ce mois</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <i class="bi bi-cash-stack display-4 mb-3"></i>
+                        <h3 class="fw-bold" th:text="${#numbers.formatInteger(revenusMensuels ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</h3>
+                        <p class="mb-0">Revenus mensuels</p>
+                        <small class="text-muted">+22% ce mois</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <!-- Analytics avancés (Loi de la hiérarchie visuelle) -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up text-primary me-2"></i>
+                            Performance du portefeuille
+                        </h5>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-outline-primary btn-sm active">7j</button>
+                            <button class="btn btn-outline-primary btn-sm">30j</button>
+                            <button class="btn btn-outline-primary btn-sm">90j</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Graphique placeholder avec barre de progression -->
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Taux d'occupation</h6>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-gradient" 
+                                     th:style="'width: ' + ${tauxOccupation ?: 75} + '%'"
+                                     role="progressbar">
+                                    <span th:text="${tauxOccupation ?: 75} + '%'">75%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-4 text-center">
+                                <div class="border-end">
+                                    <h6 class="text-success mb-1">Payés</h6>
+                                    <div class="h4 mb-0">89%</div>
+                                </div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <div class="border-end">
+                                    <h6 class="text-warning mb-1">En attente</h6>
+                                    <div class="h4 mb-0">8%</div>
+                                </div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <h6 class="text-danger mb-1">En retard</h6>
+                                <div class="h4 mb-0">3%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                            Alertes système
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3 p-3 bg-warning bg-opacity-10 rounded">
+                            <i class="bi bi-clock text-warning me-3"></i>
+                            <div>
+                                <h6 class="mb-1">3 paiements en retard</h6>
+                                <small class="text-muted">Nécessitent votre attention</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-center mb-3 p-3 bg-info bg-opacity-10 rounded">
+                            <i class="bi bi-wrench text-info me-3"></i>
+                            <div>
+                                <h6 class="mb-1">Maintenance programmée</h6>
+                                <small class="text-muted">Tour Horizon - Demain 9h</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-center p-3 bg-success bg-opacity-10 rounded">
+                            <i class="bi bi-check-circle text-success me-3"></i>
+                            <div>
+                                <h6 class="mb-1">Système à jour</h6>
+                                <small class="text-muted">Dernière vérification: 2h</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides (Loi de Fitts - accès facile aux actions fréquentes) -->
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <h3 class="mb-4">Actions rapides</h3>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/users" class="card text-decoration-none h-100 micro-interaction">
+                    <div class="card-body text-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                            <i class="bi bi-people-fill text-primary fs-1"></i>
+                        </div>
+                        <h5 class="card-title">Gestion utilisateurs</h5>
+                        <p class="card-text text-muted">Administrer les comptes et permissions</p>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/backup" class="card text-decoration-none h-100 micro-interaction">
+                    <div class="card-body text-center">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                            <i class="bi bi-cloud-download text-success fs-1"></i>
+                        </div>
+                        <h5 class="card-title">Sauvegarde système</h5>
+                        <p class="card-text text-muted">Gérer les sauvegardes et restaurations</p>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/reports" class="card text-decoration-none h-100 micro-interaction">
+                    <div class="card-body text-center">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                            <i class="bi bi-bar-chart-line text-info fs-1"></i>
+                        </div>
+                        <h5 class="card-title">Rapports avancés</h5>
+                        <p class="card-text text-muted">Analytics et reporting détaillé</p>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/settings" class="card text-decoration-none h-100 micro-interaction">
+                    <div class="card-body text-center">
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-3 d-inline-flex mb-3">
+                            <i class="bi bi-gear-fill text-warning fs-1"></i>
+                        </div>
+                        <h5 class="card-title">Configuration système</h5>
+                        <p class="card-text text-muted">Paramètres globaux et maintenance</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Activité récente (Loi de la récence) -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-activity text-primary me-2"></i>
+                            Activité récente du système
+                        </h5>
+                        <button class="btn btn-outline-primary btn-sm">Voir tout</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Nouveau contrat signé</h6>
+                                    <p class="text-muted mb-1">Unité 301 - Tour Horizon</p>
+                                    <small class="text-muted">Il y a 2 heures</small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-info"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Paiement reçu</h6>
+                                    <p class="text-muted mb-1">600,000 FCFA - Amadou Ba</p>
+                                    <small class="text-muted">Il y a 4 heures</small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Maintenance programmée</h6>
+                                    <p class="text-muted mb-1">Vérification électrique - Résidence Les Jardins</p>
+                                    <small class="text-muted">Il y a 6 heures</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-week text-primary me-2"></i>
+                            Planning de la semaine
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-primary bg-opacity-10 rounded">
+                            <div>
+                                <h6 class="mb-0">Lundi</h6>
+                                <small class="text-muted">Inspection immeubles</small>
+                            </div>
+                            <span class="badge bg-primary">3</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-warning bg-opacity-10 rounded">
+                            <div>
+                                <h6 class="mb-0">Mercredi</h6>
+                                <small class="text-muted">Réunion propriétaires</small>
+                            </div>
+                            <span class="badge bg-warning">1</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center p-2 bg-success bg-opacity-10 rounded">
+                            <div>
+                                <h6 class="mb-0">Vendredi</h6>
+                                <small class="text-muted">Clôture mensuelle</small>
+                            </div>
+                            <span class="badge bg-success">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Timeline custom styles */
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--bs-border-color);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid white;
+    }
+    
+    .timeline-content {
+        padding-left: 1rem;
+    }
+    
+    /* Progress bar gradient */
+    .progress-bar.bg-gradient {
+        background: var(--primary-gradient) !important;
+    }
+</style>
+</body>
+</html>

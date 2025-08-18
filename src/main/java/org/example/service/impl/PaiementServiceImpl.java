@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import org.example.model.Paiement;
+import org.example.model.Contrat;
 import org.example.repository.PaiementRepository;
 import org.example.service.PaiementService;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,16 @@ public class PaiementServiceImpl implements PaiementService {
     @Override
     public Paiement findById(Long id) {
         return repository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<Paiement> findByContratIn(List<Contrat> contrats) {
+        return repository.findByContratIn(contrats);
+    }
+
+    @Override
+    public List<Paiement> findByContrat(Contrat contrat) {
+        return repository.findByContrat(contrat);
     }
 
     @Override

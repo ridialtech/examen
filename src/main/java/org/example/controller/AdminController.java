@@ -1,6 +1,5 @@
 package org.example.controller;
 
-import lombok.RequiredArgsConstructor;
 import org.example.model.Utilisateur;
 import org.example.repository.ContratRepository;
 import org.example.repository.PaiementRepository;
@@ -15,11 +14,18 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
-@RequiredArgsConstructor
 public class AdminController {
     private final UtilisateurRepository utilisateurRepository;
     private final ContratRepository contratRepository;
     private final PaiementRepository paiementRepository;
+
+    public AdminController(UtilisateurRepository utilisateurRepository, 
+                          ContratRepository contratRepository, 
+                          PaiementRepository paiementRepository) {
+        this.utilisateurRepository = utilisateurRepository;
+        this.contratRepository = contratRepository;
+        this.paiementRepository = paiementRepository;
+    }
 
     @GetMapping("/users")
     public List<Utilisateur> getAllUsers() {

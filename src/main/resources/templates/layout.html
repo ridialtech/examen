@@ -1,30 +1,538 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="layout (title, content)">
 <head>
     <meta charset="UTF-8">
-    <title th:replace="~{::title}">Gestion Immeubles</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">ImmoGest - Gestion Immobilière</title>
+    
+    <!-- Loi de Peak-End: Première impression forte avec des ressources optimisées -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    
+    <style>
+        /* Couleurs et variables modernes */
+        :root {
+            --primary-color: #1177ff;
+            --primary-light: #4da1ff;
+            --primary-dark: #0056cc;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            --transition-smooth: all 0.3s ease;
+            --shadow-sm: 0 2px 4px rgba(17, 119, 255, 0.1);
+            --shadow-md: 0 4px 12px rgba(17, 119, 255, 0.15);
+            --shadow-lg: 0 8px 20px rgba(17, 119, 255, 0.2);
+        }
+        
+        /* Loi de la Familiarité: Police système moderne */
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Navigation moderne et épurée */
+        .navbar {
+            background: var(--white) !important;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+            padding: 0.75rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        /* Navigation moderne */
+        .nav-link {
+            font-weight: 500;
+            border-radius: var(--border-radius);
+            margin: 0 0.25rem;
+            transition: var(--transition-smooth);
+            color: var(--dark-color);
+        }
+        
+        .nav-link:hover {
+            background: rgba(17, 119, 255, 0.1);
+            color: var(--primary-color);
+        }
+        
+        /* Cards modernes et épurées */
+        .card {
+            background: var(--white);
+            border: 1px solid #e9ecef;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* Boutons modernes avec couleurs d'état */
+        .btn {
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border: none;
+            transition: var(--transition-smooth);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: var(--white);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: var(--white);
+        }
+        
+        .btn-info {
+            background-color: var(--info-color);
+            color: var(--white);
+        }
+        
+        /* Section hero épurée */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 3rem 0;
+            position: relative;
+        }
+        
+        /* Cards statistiques modernes */
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(17, 119, 255, 0.1);
+            color: var(--dark-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-card h3, .stat-card h4, .stat-card h5 {
+            color: var(--dark-color);
+        }
+        
+        .stat-card p {
+            color: var(--dark-color);
+        }
+        
+        /* Badges modernes */
+        .badge {
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        /* Tables épurées */
+        .table th {
+            border: none;
+            background: rgba(17, 119, 255, 0.05);
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 0.75rem;
+        }
+        
+        /* États et feedback */
+        .loading {
+            position: relative;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--light-color);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            transform: translate(-50%, -50%);
+        }
+        
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        /* États d'alerte avec couleurs d'état */
+        .alert-primary {
+            background-color: rgba(17, 119, 255, 0.1);
+            border-color: var(--primary-color);
+            color: var(--primary-dark);
+        }
+        
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-color: var(--success-color);
+            color: #155724;
+        }
+        
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            border-color: var(--warning-color);
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            border-color: var(--danger-color);
+            color: #721c24;
+        }
+        
+        /* Microinteractions */
+        .micro-interaction {
+            transition: var(--transition-smooth);
+        }
+        
+        .micro-interaction:hover {
+            transform: translateY(-1px);
+        }
+        
+        /* Responsive Design moderne */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .card {
+                margin-bottom: 1rem;
+            }
+            
+            .stat-card {
+                margin-bottom: 1rem;
+                padding: 1rem;
+            }
+            
+            .display-4 {
+                font-size: 2rem !important;
+            }
+            
+            .display-5 {
+                font-size: 1.5rem !important;
+            }
+            
+            .container-fluid {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+        }
+        
+        /* Layout propre et responsive */
+        .container {
+            max-width: 1200px;
+        }
+        
+        .container-fluid {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .section {
+            padding: 2rem 0;
+        }
+        
+        .section-lg {
+            padding: 4rem 0;
+        }
+        
+        /* Utilitaires */
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .text-dark {
+            color: var(--dark-color) !important;
+        }
+        
+        .text-muted {
+            color: #6c757d !important;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary-color) !important;
+            color: var(--white) !important;
+        }
+        
+        .border-primary {
+            border-color: var(--primary-color) !important;
+        }
+        
+        /* Fix des contrastes de texte */
+        .card-body {
+            color: var(--dark-color);
+        }
+        
+        .card-body h1, .card-body h2, .card-body h3, 
+        .card-body h4, .card-body h5, .card-body h6 {
+            color: var(--dark-color);
+        }
+        
+        .table td, .table th {
+            color: var(--dark-color);
+        }
+        
+        /* Fix pour les éléments de navigation */
+        .dropdown-menu .dropdown-item {
+            color: var(--dark-color);
+        }
+        
+        .dropdown-menu .dropdown-item:hover {
+            background-color: rgba(17, 119, 255, 0.1);
+            color: var(--primary-color);
+        }
+    </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
-    <div class="container-fluid">
-        <a class="navbar-brand" th:href="@{/}">Immo</a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" th:href="@{/}">Accueil</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/immeubles}">Immeubles</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/unites}">Unités</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/locataires}">Locataires</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/contrats}">Contrats</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/paiements}">Paiements</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/login}">Connexion</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/register}">Inscription</a></li>
-
-            </ul>
+    <!-- Loi de Jakob: Navigation familière et prévisible -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+                <i class="bi bi-building me-2 fs-4"></i>
+                <span>SénégalImmo</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Navigation principale basée sur les rôles -->
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">
+                            <i class="bi bi-house me-1"></i> Accueil
+                        </a>
+                    </li>
+                    
+                    <!-- Circuit de Location - Accessible à tous les utilisateurs connectés -->
+                    <th:block sec:authorize="isAuthenticated()">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-key me-1"></i> Circuit de Location
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" th:href="@{/locations/}">
+                                    <i class="bi bi-list-task me-2"></i>Vue d'ensemble
+                                </a></li>
+                                <li><a class="dropdown-item" th:href="@{/locations/search}">
+                                    <i class="bi bi-search me-2"></i>Rechercher un Logement
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <th:block sec:authorize="hasRole('TENANT')">
+                                    <li><a class="dropdown-item" th:href="@{/locations/mes-contrats}">
+                                        <i class="bi bi-file-text me-2"></i>Mes Contrats
+                                    </a></li>
+                                </th:block>
+                                <th:block sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                                    <li><a class="dropdown-item" th:href="@{/locations/expiration}">
+                                        <i class="bi bi-clock me-2"></i>Contrats Expirant
+                                    </a></li>
+                                </th:block>
+                            </ul>
+                        </li>
+                    </th:block>
+                    
+                    <!-- Navigation Admin/Owner -->
+                    <th:block sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/immeubles}">
+                                <i class="bi bi-buildings me-1"></i> Immeubles
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/unites}">
+                                <i class="bi bi-door-open me-1"></i> Unités
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/contrats}">
+                                <i class="bi bi-file-text me-1"></i> Contrats
+                            </a>
+                        </li>
+                    </th:block>
+                    
+                    <!-- Navigation Tenant -->
+                    <th:block sec:authorize="hasRole('TENANT')">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/my-contracts}">
+                                <i class="bi bi-file-text me-1"></i> Mes Contrats
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/my-payments}">
+                                <i class="bi bi-credit-card me-1"></i> Mes Paiements
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+                
+                <!-- Menu utilisateur -->
+                <ul class="navbar-nav">
+                    <th:block sec:authorize="isAuthenticated()">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <span sec:authentication="name">User</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" th:href="@{/settings}"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                            </ul>
+                        </li>
+                    </th:block>
+                    
+                    <th:block sec:authorize="!isAuthenticated()">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/login}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Connexion
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/register}">
+                                <i class="bi bi-person-plus me-1"></i> Inscription
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
-<div class="container" th:insert="~{::body}"></div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </nav>
+    
+    <!-- Contenu principal avec espacement pour navbar fixe -->
+    <main style="margin-top: 80px;" th:replace="${content}"></main>
+    
+    <!-- Footer moderne -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-primary">SénégalImmo</h5>
+                    <p class="mb-0">Gestion immobilière moderne pour le Sénégal</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">&copy; 2024 SénégalImmo. Tous droits réservés.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scripts optimisés -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Micro-interactions JavaScript -->
+    <script>
+        // Loi de l'Immediate Feedback
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animations au scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observer tous les éléments .card
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+            
+            // Feedback sur les boutons
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // Effet ripple
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255,255,255,0.6);
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        left: ${x}px;
+                        top: ${y}px;
+                        width: ${size}px;
+                        height: ${size}px;
+                    `;
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+        });
+        
+        // Animation keyframe pour l'effet ripple
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
 </body>
 </html>

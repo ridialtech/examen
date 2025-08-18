@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Portfolio Propriétaire - ImmoGest', ~{::content})}">
+<head>
+    <title>Portfolio Propriétaire - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content">
+    
+    <!-- Hero Section Portfolio -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary text-white rounded-circle p-3 me-3">
+                            <i class="bi bi-building fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-4 fw-bold mb-2">Mon Portefeuille Immobilier</h1>
+                            <p class="lead mb-0">Vue d'ensemble complète de vos investissements</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="/immeubles/new" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Ajouter Propriété
+                        </a>
+                        <a href="/owner/finances" class="btn btn-outline-primary">
+                            <i class="bi bi-graph-up me-1"></i>Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        
+        <!-- Portfolio Summary Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="portfolio-summary-card">
+                    <div class="card-icon bg-primary">
+                        <i class="bi bi-buildings"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 th:text="${portfolioSummary?.totalProperties ?: 0}">0</h3>
+                        <p>Propriétés</p>
+                        <span class="trend text-success" th:if="${portfolioSummary?.totalValue != null}">
+                            <i class="bi bi-arrow-up"></i>
+                            Valeur: <span th:text="${#numbers.formatInteger(portfolioSummary.totalValue, 0, 'DEFAULT')}">0</span> FCFA
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="portfolio-summary-card">
+                    <div class="card-icon bg-success">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 th:text="${portfolioSummary?.monthlyRevenue != null ? #numbers.formatInteger(portfolioSummary.monthlyRevenue, 0, 'DEFAULT') : '0'}">0</h3>
+                        <p>Revenus Mensuels (FCFA)</p>
+                        <span class="trend text-success" th:if="${portfolioSummary?.averageROI != null}">
+                            <i class="bi bi-graph-up"></i>
+                            ROI: <span th:text="${#numbers.formatDecimal(portfolioSummary.averageROI, 1, 1)}">0.0</span>%
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="portfolio-summary-card">
+                    <div class="card-icon bg-info">
+                        <i class="bi bi-door-check"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 th:text="${portfolioSummary?.occupancyRate != null ? #numbers.formatDecimal(portfolioSummary.occupancyRate, 1, 1) + '%' : '0%'}">0%</h3>
+                        <p>Taux d'Occupation</p>
+                        <span class="trend" th:classappend="${portfolioSummary?.vacantUnits > 0 ? 'text-warning' : 'text-success'}">
+                            <i th:class="${portfolioSummary?.vacantUnits > 0 ? 'bi bi-exclamation-triangle' : 'bi bi-check-circle'}"></i>
+                            <span th:text="${portfolioSummary?.vacantUnits ?: 0}">0</span> vacantes
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="portfolio-summary-card">
+                    <div class="card-icon bg-warning">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3 th:text="${portfolioSummary?.annualRevenue != null ? #numbers.formatInteger(portfolioSummary.annualRevenue, 0, 'DEFAULT') : '0'}">0</h3>
+                        <p>Revenus Annuels Projetés (FCFA)</p>
+                        <span class="trend text-info">
+                            <i class="bi bi-calendar"></i>
+                            Projection 12 mois
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="form-group">
+                        <select class="form-select" id="filterType">
+                            <option value="all">Tous les types</option>
+                            <option value="APPARTEMENT">Appartements</option>
+                            <option value="MAISON">Maisons</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="BUREAU">Bureaux</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select class="form-select" id="filterStatus">
+                            <option value="all">Tous les statuts</option>
+                            <option value="ACTIF">Actif</option>
+                            <option value="MAINTENANCE">En maintenance</option>
+                            <option value="VENDU">Vendu</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-grow-1">
+                        <input type="text" class="form-control" id="searchProperty" placeholder="Rechercher une propriété...">
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-end">
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="viewMode" id="gridView" checked>
+                    <label class="btn btn-outline-primary" for="gridView">
+                        <i class="bi bi-grid"></i>
+                    </label>
+                    <input type="radio" class="btn-check" name="viewMode" id="listView">
+                    <label class="btn btn-outline-primary" for="listView">
+                        <i class="bi bi-list"></i>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Properties Grid -->
+        <div class="row g-4" id="propertiesGrid">
+            <div class="col-xl-4 col-lg-6" th:each="property : ${properties}">
+                <div class="property-card">
+                    <div class="property-header">
+                        <div class="property-status" 
+                             th:classappend="${property.statutGestion == 'ACTIF' ? 'status-active' : (property.statutGestion == 'MAINTENANCE' ? 'status-maintenance' : 'status-inactive')}"
+                             th:text="${property.statutGestion ?: 'ACTIF'}">ACTIF</div>
+                        <div class="property-type" th:text="${property.typeImmeuble ?: 'APPARTEMENT'}">APPARTEMENT</div>
+                    </div>
+                    
+                    <div class="property-body">
+                        <h5 class="property-title" th:text="${property.nom}">Nom de la Propriété</h5>
+                        <p class="property-address text-muted">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            <span th:text="${property.adresse}">Adresse de la propriété</span>
+                        </p>
+                        
+                        <!-- Property Metrics -->
+                        <div class="property-metrics">
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <div class="metric-item">
+                                        <span class="metric-label">Unités</span>
+                                        <span class="metric-value" th:text="${#lists.size(property.unites ?: {})}">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="metric-item">
+                                        <span class="metric-label">Occupées</span>
+                                        <span class="metric-value text-success" th:text="${property.nombreUnitesOccupees}">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="metric-item">
+                                        <span class="metric-label">Surface</span>
+                                        <span class="metric-value" th:text="${property.surfaceTotale != null ? property.surfaceTotale + ' m²' : 'N/A'}">0 m²</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="metric-item">
+                                        <span class="metric-label">Année</span>
+                                        <span class="metric-value" th:text="${property.anneConstruction ?: 'N/A'}">N/A</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Financial Summary -->
+                        <div class="financial-summary">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Revenus mensuels</span>
+                                <span class="fw-bold text-success" th:text="${#numbers.formatInteger(property.revenuMensuelTotal ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">ROI</span>
+                                <span class="fw-bold text-primary" th:text="${#numbers.formatDecimal(property.ROI ?: 0, 1, 1)} + '%'">0.0%</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Taux d'occupation</span>
+                                <span class="fw-bold" 
+                                      th:classappend="${property.tauxOccupation >= 90 ? 'text-success' : (property.tauxOccupation >= 70 ? 'text-warning' : 'text-danger')}"
+                                      th:text="${#numbers.formatDecimal(property.tauxOccupation ?: 0, 1, 1)} + '%'">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="property-footer">
+                        <div class="property-actions">
+                            <a th:href="@{/owner/portfolio/property/{id}(id=${property.id})}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Détails
+                            </a>
+                            <a th:href="@{/immeubles/{id}/edit(id=${property.id})}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-outline-info btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="bi bi-graph-up me-2"></i>Analytics</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="bi bi-tools me-2"></i>Maintenance</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="bi bi-file-text me-2"></i>Rapport</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-archive me-2"></i>Archiver</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="text-center py-5" th:if="${properties == null || properties.isEmpty()}">
+            <div class="empty-state">
+                <i class="bi bi-building display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">Aucune propriété trouvée</h4>
+                <p class="text-muted mb-4">Commencez par ajouter votre première propriété à votre portefeuille.</p>
+                <a href="/immeubles/new" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Ajouter une Propriété
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Portfolio Summary Cards */
+    .portfolio-summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        align-items-center;
+        gap: 1rem;
+    }
+
+    .portfolio-summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .card-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    .card-content p {
+        margin: 0;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .trend {
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    /* Property Cards */
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .property-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .property-header {
+        padding: 1rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .property-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+        border: 1px solid rgba(25, 135, 84, 0.2);
+    }
+
+    .status-maintenance {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+        border: 1px solid rgba(255, 193, 7, 0.2);
+    }
+
+    .status-inactive {
+        background: rgba(108, 117, 125, 0.1);
+        color: #6c757d;
+        border: 1px solid rgba(108, 117, 125, 0.2);
+    }
+
+    .property-type {
+        padding: 0.25rem 0.75rem;
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid rgba(13, 110, 253, 0.2);
+    }
+
+    .property-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .property-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .property-address {
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .property-metrics {
+        margin-bottom: 1.5rem;
+    }
+
+    .metric-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .metric-label {
+        display: block;
+        font-size: 0.75rem;
+        color: #666;
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+        font-weight: 500;
+    }
+
+    .metric-value {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .financial-summary {
+        margin-bottom: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .property-footer {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        margin-top: auto;
+    }
+
+    .property-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    /* Form Controls */
+    .form-select, .form-control {
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Button Styles */
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .btn-check:checked + .btn {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .portfolio-summary-card {
+            padding: 1rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .card-content h3 {
+            font-size: 1.5rem;
+        }
+
+        .property-body {
+            padding: 1rem;
+        }
+
+        .property-footer {
+            padding: 1rem;
+        }
+
+        .property-actions {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .property-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    // Filter and search functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterType = document.getElementById('filterType');
+        const filterStatus = document.getElementById('filterStatus');
+        const searchProperty = document.getElementById('searchProperty');
+        const propertiesGrid = document.getElementById('propertiesGrid');
+        
+        function filterProperties() {
+            const properties = propertiesGrid.children;
+            const typeFilter = filterType.value;
+            const statusFilter = filterStatus.value;
+            const searchTerm = searchProperty.value.toLowerCase();
+            
+            Array.from(properties).forEach(property => {
+                const propertyType = property.querySelector('.property-type').textContent;
+                const propertyStatus = property.querySelector('.property-status').textContent;
+                const propertyTitle = property.querySelector('.property-title').textContent.toLowerCase();
+                const propertyAddress = property.querySelector('.property-address').textContent.toLowerCase();
+                
+                const typeMatch = typeFilter === 'all' || propertyType === typeFilter;
+                const statusMatch = statusFilter === 'all' || propertyStatus === statusFilter;
+                const searchMatch = searchTerm === '' || 
+                                  propertyTitle.includes(searchTerm) || 
+                                  propertyAddress.includes(searchTerm);
+                
+                if (typeMatch && statusMatch && searchMatch) {
+                    property.style.display = 'block';
+                } else {
+                    property.style.display = 'none';
+                }
+            });
+        }
+        
+        filterType.addEventListener('change', filterProperties);
+        filterStatus.addEventListener('change', filterProperties);
+        searchProperty.addEventListener('input', filterProperties);
+    });
+</script>
+
+</body>
+</html>

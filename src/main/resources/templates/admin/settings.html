@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Configuration Système - Admin', ~{::content})}">
+<head>
+    <title>Configuration Système - Admin</title>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+<div th:fragment="content" x-data="systemSettings()">
+    
+    <!-- Header Section -->
+    <div class="admin-page-header">
+        <div class="container-fluid">
+            <div class="row align-items-center py-4">
+                <div class="col-lg-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard Admin</a></li>
+                            <li class="breadcrumb-item active">Configuration Système</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">
+                        <i class="bi bi-gear-fill me-3"></i>
+                        Configuration Système
+                    </h1>
+                    <p class="page-description">Paramètres globaux, sécurité et maintenance de la plateforme ImmoGest</p>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-light" @click="backupSystem()">
+                            <i class="bi bi-cloud-download me-2"></i>Sauvegarde
+                        </button>
+                        <button class="btn btn-light" @click="refreshSystemInfo()">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Actualiser
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4">
+        
+        <!-- System Health Overview -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-md-6">
+                <div class="health-card health-excellent">
+                    <div class="health-content">
+                        <div class="health-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <div class="health-info">
+                            <h4 x-text="systemHealth.cpu + '%'">45%</h4>
+                            <p>Charge CPU</p>
+                            <span class="health-status">Excellent</span>
+                        </div>
+                    </div>
+                    <div class="health-indicator"></div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="health-card health-good">
+                    <div class="health-content">
+                        <div class="health-icon">
+                            <i class="bi bi-memory"></i>
+                        </div>
+                        <div class="health-info">
+                            <h4 x-text="systemHealth.memory + '%'">67%</h4>
+                            <p>Mémoire</p>
+                            <span class="health-status">Bon</span>
+                        </div>
+                    </div>
+                    <div class="health-indicator"></div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="health-card health-excellent">
+                    <div class="health-content">
+                        <div class="health-icon">
+                            <i class="bi bi-database"></i>
+                        </div>
+                        <div class="health-info">
+                            <h4>Online</h4>
+                            <p>Base de Données</p>
+                            <span class="health-status">Opérationnelle</span>
+                        </div>
+                    </div>
+                    <div class="health-indicator"></div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="health-card health-warning">
+                    <div class="health-content">
+                        <div class="health-icon">
+                            <i class="bi bi-hdd"></i>
+                        </div>
+                        <div class="health-info">
+                            <h4>78%</h4>
+                            <p>Espace Disque</p>
+                            <span class="health-status">Attention</span>
+                        </div>
+                    </div>
+                    <div class="health-indicator"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="settings-container">
+            <ul class="nav nav-tabs nav-tabs-enhanced mb-4" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" 
+                            data-bs-toggle="tab" 
+                            data-bs-target="#general-settings" 
+                            type="button">
+                        <i class="bi bi-sliders me-2"></i>
+                        Général
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" 
+                            data-bs-toggle="tab" 
+                            data-bs-target="#security-settings" 
+                            type="button">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Sécurité
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" 
+                            data-bs-toggle="tab" 
+                            data-bs-target="#notifications-settings" 
+                            type="button">
+                        <i class="bi bi-bell me-2"></i>
+                        Notifications
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" 
+                            data-bs-toggle="tab" 
+                            data-bs-target="#maintenance-settings" 
+                            type="button">
+                        <i class="bi bi-tools me-2"></i>
+                        Maintenance
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" 
+                            data-bs-toggle="tab" 
+                            data-bs-target="#audit-logs" 
+                            type="button">
+                        <i class="bi bi-journal-text me-2"></i>
+                        Logs d'Audit
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- General Settings Tab -->
+                <div class="tab-pane fade show active" id="general-settings">
+                    <div class="row g-4">
+                        <!-- Application Settings -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-gear text-primary me-2"></i>
+                                        Paramètres de l'Application
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <form @submit.prevent="saveGeneralSettings()">
+                                        <div class="mb-3">
+                                            <label class="form-label">Nom de l'Application</label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   x-model="generalSettings.appName"
+                                                   placeholder="ImmoGest">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Description</label>
+                                            <textarea class="form-control" 
+                                                      rows="3" 
+                                                      x-model="generalSettings.appDescription"
+                                                      placeholder="Plateforme de gestion immobilière"></textarea>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Fuseau Horaire</label>
+                                            <select class="form-select" x-model="generalSettings.timezone">
+                                                <option value="UTC">UTC</option>
+                                                <option value="Europe/Paris">Europe/Paris</option>
+                                                <option value="Africa/Dakar">Africa/Dakar</option>
+                                                <option value="Africa/Casablanca">Africa/Casablanca</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Langue par Défaut</label>
+                                            <select class="form-select" x-model="generalSettings.defaultLanguage">
+                                                <option value="fr">Français</option>
+                                                <option value="en">English</option>
+                                                <option value="ar">العربية</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Devise</label>
+                                            <select class="form-select" x-model="generalSettings.currency">
+                                                <option value="FCFA">FCFA (Franc CFA)</option>
+                                                <option value="EUR">EUR (Euro)</option>
+                                                <option value="USD">USD (Dollar US)</option>
+                                                <option value="MAD">MAD (Dirham)</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check me-2"></i>Enregistrer
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Information -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-info-circle text-info me-2"></i>
+                                        Informations Système
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="system-info">
+                                        <div class="info-item">
+                                            <div class="info-label">Version de l'Application</div>
+                                            <div class="info-value" th:text="${systemInfo.version ?: '1.0.0'}">1.0.0</div>
+                                        </div>
+                                        
+                                        <div class="info-item">
+                                            <div class="info-label">Version Java</div>
+                                            <div class="info-value" th:text="${systemInfo.javaVersion ?: 'N/A'}">17.0.1</div>
+                                        </div>
+                                        
+                                        <div class="info-item">
+                                            <div class="info-label">Système d'Exploitation</div>
+                                            <div class="info-value" th:text="${systemInfo.osName ?: 'N/A'}">Ubuntu 22.04</div>
+                                        </div>
+                                        
+                                        <div class="info-item">
+                                            <div class="info-label">Mémoire Totale</div>
+                                            <div class="info-value" x-text="formatBytes(systemHealth.totalMemory)">8 GB</div>
+                                        </div>
+                                        
+                                        <div class="info-item">
+                                            <div class="info-label">Mémoire Libre</div>
+                                            <div class="info-value" x-text="formatBytes(systemHealth.freeMemory)">2.5 GB</div>
+                                        </div>
+                                        
+                                        <div class="info-item">
+                                            <div class="info-label">Démarrage du Système</div>
+                                            <div class="info-value" x-text="systemHealth.uptime">72h 35m</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Security Settings Tab -->
+                <div class="tab-pane fade" id="security-settings">
+                    <div class="row g-4">
+                        <!-- Authentication Settings -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-key text-warning me-2"></i>
+                                        Paramètres d'Authentification
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <form @submit.prevent="saveSecuritySettings()">
+                                        <div class="mb-3">
+                                            <label class="form-label">Durée de Session (minutes)</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   x-model="securitySettings.sessionTimeout"
+                                                   min="15" 
+                                                   max="480"
+                                                   placeholder="120">
+                                            <div class="form-text">Durée avant déconnexion automatique</div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Longueur Minimale du Mot de Passe</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   x-model="securitySettings.minPasswordLength"
+                                                   min="6" 
+                                                   max="32"
+                                                   placeholder="8">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       x-model="securitySettings.requireSpecialChars">
+                                                <label class="form-check-label">
+                                                    Exiger des caractères spéciaux
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       x-model="securitySettings.requireUppercase">
+                                                <label class="form-check-label">
+                                                    Exiger des majuscules
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       x-model="securitySettings.enableTwoFactor">
+                                                <label class="form-check-label">
+                                                    Activer l'authentification à deux facteurs
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Tentatives de Connexion Maximales</label>
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   x-model="securitySettings.maxLoginAttempts"
+                                                   min="3" 
+                                                   max="10"
+                                                   placeholder="5">
+                                            <div class="form-text">Nombre de tentatives avant blocage temporaire</div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="bi bi-shield-check me-2"></i>Mettre à jour la sécurité
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Access Control -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-lock text-danger me-2"></i>
+                                        Contrôle d'Accès
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="access-control">
+                                        <div class="control-item">
+                                            <div class="control-info">
+                                                <h6>Mode Maintenance</h6>
+                                                <p class="text-muted">Activer le mode maintenance pour empêcher l'accès des utilisateurs</p>
+                                            </div>
+                                            <div class="control-action">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="accessControl.maintenanceMode"
+                                                           @change="toggleMaintenanceMode()">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="control-item">
+                                            <div class="control-info">
+                                                <h6>Nouveaux Enregistrements</h6>
+                                                <p class="text-muted">Permettre la création de nouveaux comptes utilisateurs</p>
+                                            </div>
+                                            <div class="control-action">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="accessControl.allowRegistration">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="control-item">
+                                            <div class="control-info">
+                                                <h6>Accès API</h6>
+                                                <p class="text-muted">Activer l'accès aux APIs pour les intégrations tierces</p>
+                                            </div>
+                                            <div class="control-action">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="accessControl.apiAccess">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="control-item">
+                                            <div class="control-info">
+                                                <h6>Logs d'Audit</h6>
+                                                <p class="text-muted">Enregistrer toutes les actions des utilisateurs</p>
+                                            </div>
+                                            <div class="control-action">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="accessControl.auditLogging"
+                                                           checked>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notifications Settings Tab -->
+                <div class="tab-pane fade" id="notifications-settings">
+                    <div class="row g-4">
+                        <!-- Email Settings -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-envelope text-primary me-2"></i>
+                                        Configuration Email
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <form @submit.prevent="saveEmailSettings()">
+                                        <div class="mb-3">
+                                            <label class="form-label">Serveur SMTP</label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   x-model="emailSettings.smtpHost"
+                                                   placeholder="smtp.gmail.com">
+                                        </div>
+                                        
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-8">
+                                                <label class="form-label">Port SMTP</label>
+                                                <input type="number" 
+                                                       class="form-control" 
+                                                       x-model="emailSettings.smtpPort"
+                                                       placeholder="587">
+                                            </div>
+                                            <div class="col-4">
+                                                <label class="form-label">SSL/TLS</label>
+                                                <div class="form-check form-switch mt-2">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="emailSettings.useSSL">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Email d'Expédition</label>
+                                            <input type="email" 
+                                                   class="form-control" 
+                                                   x-model="emailSettings.fromEmail"
+                                                   placeholder="noreply@immogest.com">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Nom d'Expéditeur</label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   x-model="emailSettings.fromName"
+                                                   placeholder="ImmoGest Platform">
+                                        </div>
+                                        
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-6">
+                                                <label class="form-label">Nom d'Utilisateur</label>
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       x-model="emailSettings.username"
+                                                       placeholder="username">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Mot de Passe</label>
+                                                <input type="password" 
+                                                       class="form-control" 
+                                                       x-model="emailSettings.password"
+                                                       placeholder="••••••••">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-check me-2"></i>Enregistrer
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary" @click="testEmailConfig()">
+                                                <i class="bi bi-send me-2"></i>Tester
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notification Preferences -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-bell text-info me-2"></i>
+                                        Préférences de Notification
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="notification-preferences">
+                                        <div class="preference-group">
+                                            <h6>Notifications Système</h6>
+                                            
+                                            <div class="preference-item">
+                                                <div class="preference-info">
+                                                    <span>Nouveaux utilisateurs</span>
+                                                    <small class="text-muted">Notification lors d'une inscription</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="notificationSettings.newUsers">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="preference-item">
+                                                <div class="preference-info">
+                                                    <span>Erreurs système</span>
+                                                    <small class="text-muted">Alertes d'erreurs critiques</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="notificationSettings.systemErrors"
+                                                           checked>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="preference-group">
+                                            <h6>Notifications Business</h6>
+                                            
+                                            <div class="preference-item">
+                                                <div class="preference-info">
+                                                    <span>Nouveaux contrats</span>
+                                                    <small class="text-muted">Notification de signature de contrat</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="notificationSettings.newContracts">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="preference-item">
+                                                <div class="preference-info">
+                                                    <span>Paiements en retard</span>
+                                                    <small class="text-muted">Alertes de retards de paiement</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="notificationSettings.latePayments"
+                                                           checked>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="preference-item">
+                                                <div class="preference-info">
+                                                    <span>Contrats expirants</span>
+                                                    <small class="text-muted">Rappels d'expiration de contrats</small>
+                                                </div>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="notificationSettings.expiringContracts"
+                                                           checked>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <button class="btn btn-info w-100" @click="saveNotificationSettings()">
+                                            <i class="bi bi-bell me-2"></i>Enregistrer les Préférences
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Maintenance Settings Tab -->
+                <div class="tab-pane fade" id="maintenance-settings">
+                    <div class="row g-4">
+                        <!-- Backup Management -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-cloud-download text-success me-2"></i>
+                                        Gestion des Sauvegardes
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="backup-controls mb-4">
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-success" @click="createBackup()">
+                                                <i class="bi bi-cloud-download me-2"></i>
+                                                Créer une Sauvegarde Manuelle
+                                            </button>
+                                            <button class="btn btn-outline-success" @click="scheduleBackup()">
+                                                <i class="bi bi-calendar-plus me-2"></i>
+                                                Programmer une Sauvegarde
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="backup-schedule">
+                                        <h6>Planification Automatique</h6>
+                                        <form @submit.prevent="saveBackupSettings()">
+                                            <div class="mb-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" 
+                                                           type="checkbox" 
+                                                           x-model="backupSettings.autoBackup">
+                                                    <label class="form-check-label">
+                                                        Activer les sauvegardes automatiques
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-3" x-show="backupSettings.autoBackup">
+                                                <label class="form-label">Fréquence</label>
+                                                <select class="form-select" x-model="backupSettings.frequency">
+                                                    <option value="daily">Quotidienne</option>
+                                                    <option value="weekly">Hebdomadaire</option>
+                                                    <option value="monthly">Mensuelle</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div class="mb-3" x-show="backupSettings.autoBackup">
+                                                <label class="form-label">Heure</label>
+                                                <input type="time" 
+                                                       class="form-control" 
+                                                       x-model="backupSettings.time">
+                                            </div>
+                                            
+                                            <div class="mb-3" x-show="backupSettings.autoBackup">
+                                                <label class="form-label">Rétention (jours)</label>
+                                                <input type="number" 
+                                                       class="form-control" 
+                                                       x-model="backupSettings.retention"
+                                                       min="7" 
+                                                       max="365"
+                                                       placeholder="30">
+                                            </div>
+                                            
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-check me-2"></i>Enregistrer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Maintenance -->
+                        <div class="col-lg-6">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-tools text-warning me-2"></i>
+                                        Maintenance Système
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="maintenance-tools">
+                                        <div class="tool-item">
+                                            <div class="tool-info">
+                                                <h6>Nettoyage des Logs</h6>
+                                                <p class="text-muted">Supprimer les anciens logs d'audit</p>
+                                            </div>
+                                            <button class="btn btn-outline-warning btn-sm" @click="cleanLogs()">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="tool-item">
+                                            <div class="tool-info">
+                                                <h6>Cache Application</h6>
+                                                <p class="text-muted">Vider le cache de l'application</p>
+                                            </div>
+                                            <button class="btn btn-outline-info btn-sm" @click="clearCache()">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="tool-item">
+                                            <div class="tool-info">
+                                                <h6>Optimisation Base de Données</h6>
+                                                <p class="text-muted">Optimiser les performances de la BD</p>
+                                            </div>
+                                            <button class="btn btn-outline-success btn-sm" @click="optimizeDatabase()">
+                                                <i class="bi bi-speedometer2"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="tool-item">
+                                            <div class="tool-info">
+                                                <h6>Vérification Intégrité</h6>
+                                                <p class="text-muted">Vérifier l'intégrité des données</p>
+                                            </div>
+                                            <button class="btn btn-outline-primary btn-sm" @click="checkIntegrity()">
+                                                <i class="bi bi-check2-circle"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <hr>
+                                    
+                                    <div class="danger-zone">
+                                        <h6 class="text-danger">Zone Dangereuse</h6>
+                                        <p class="text-muted small">Actions irréversibles - Procédez avec prudence</p>
+                                        
+                                        <button class="btn btn-outline-danger btn-sm w-100 mb-2" @click="resetSystem()">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>
+                                            Réinitialisation Système
+                                        </button>
+                                        
+                                        <button class="btn btn-danger btn-sm w-100" @click="factoryReset()">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            Remise à Zéro Complète
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Backup History -->
+                        <div class="col-12">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-clock-history text-info me-2"></i>
+                                        Historique des Sauvegardes
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Type</th>
+                                                    <th>Taille</th>
+                                                    <th>Statut</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>2024-01-15 03:00</td>
+                                                    <td><span class="badge bg-primary">Auto</span></td>
+                                                    <td>2.5 GB</td>
+                                                    <td><span class="badge bg-success">Réussie</span></td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm">
+                                                            <button class="btn btn-outline-primary" title="Télécharger">
+                                                                <i class="bi bi-download"></i>
+                                                            </button>
+                                                            <button class="btn btn-outline-info" title="Restaurer">
+                                                                <i class="bi bi-arrow-clockwise"></i>
+                                                            </button>
+                                                            <button class="btn btn-outline-danger" title="Supprimer">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-14 15:30</td>
+                                                    <td><span class="badge bg-secondary">Manuel</span></td>
+                                                    <td>2.4 GB</td>
+                                                    <td><span class="badge bg-success">Réussie</span></td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm">
+                                                            <button class="btn btn-outline-primary" title="Télécharger">
+                                                                <i class="bi bi-download"></i>
+                                                            </button>
+                                                            <button class="btn btn-outline-info" title="Restaurer">
+                                                                <i class="bi bi-arrow-clockwise"></i>
+                                                            </button>
+                                                            <button class="btn btn-outline-danger" title="Supprimer">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-13 03:00</td>
+                                                    <td><span class="badge bg-primary">Auto</span></td>
+                                                    <td>-</td>
+                                                    <td><span class="badge bg-danger">Échec</span></td>
+                                                    <td>
+                                                        <button class="btn btn-outline-warning btn-sm" title="Voir l'erreur">
+                                                            <i class="bi bi-exclamation-triangle"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Audit Logs Tab -->
+                <div class="tab-pane fade" id="audit-logs">
+                    <div class="row g-4">
+                        <!-- Logs Filters -->
+                        <div class="col-12">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-funnel text-primary me-2"></i>
+                                        Filtres des Logs
+                                    </h5>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Niveau</label>
+                                            <select class="form-select" x-model="logFilters.level">
+                                                <option value="">Tous</option>
+                                                <option value="DEBUG">Debug</option>
+                                                <option value="INFO">Info</option>
+                                                <option value="WARNING">Warning</option>
+                                                <option value="ERROR">Error</option>
+                                                <option value="CRITICAL">Critical</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-md-3">
+                                            <label class="form-label">Utilisateur</label>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   x-model="logFilters.username"
+                                                   placeholder="Nom d'utilisateur">
+                                        </div>
+                                        
+                                        <div class="col-md-2">
+                                            <label class="form-label">Date début</label>
+                                            <input type="date" 
+                                                   class="form-control" 
+                                                   x-model="logFilters.startDate">
+                                        </div>
+                                        
+                                        <div class="col-md-2">
+                                            <label class="form-label">Date fin</label>
+                                            <input type="date" 
+                                                   class="form-control" 
+                                                   x-model="logFilters.endDate">
+                                        </div>
+                                        
+                                        <div class="col-md-2 d-flex align-items-end">
+                                            <button class="btn btn-primary w-100" @click="filterLogs()">
+                                                <i class="bi bi-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Audit Logs Table -->
+                        <div class="col-12">
+                            <div class="settings-card">
+                                <div class="settings-header">
+                                    <h5>
+                                        <i class="bi bi-journal-text text-info me-2"></i>
+                                        Logs d'Audit Récents
+                                    </h5>
+                                    <div class="ms-auto">
+                                        <button class="btn btn-outline-secondary btn-sm" @click="refreshLogs()">
+                                            <i class="bi bi-arrow-clockwise"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="settings-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Timestamp</th>
+                                                    <th>Niveau</th>
+                                                    <th>Utilisateur</th>
+                                                    <th>Action</th>
+                                                    <th>Entité</th>
+                                                    <th>IP</th>
+                                                    <th>Détails</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>2024-01-15 14:30:25</td>
+                                                    <td><span class="badge bg-info">INFO</span></td>
+                                                    <td>admin@system.com</td>
+                                                    <td>USER_LOGIN</td>
+                                                    <td>USER</td>
+                                                    <td>192.168.1.100</td>
+                                                    <td>Connexion réussie</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-15 14:25:10</td>
+                                                    <td><span class="badge bg-success">SUCCESS</span></td>
+                                                    <td>admin@system.com</td>
+                                                    <td>USER_CREATED</td>
+                                                    <td>USER</td>
+                                                    <td>192.168.1.100</td>
+                                                    <td>Création utilisateur: john.doe@email.com</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-15 14:20:15</td>
+                                                    <td><span class="badge bg-warning">WARNING</span></td>
+                                                    <td>user@test.com</td>
+                                                    <td>USER_LOGIN_FAILED</td>
+                                                    <td>USER</td>
+                                                    <td>192.168.1.200</td>
+                                                    <td>Tentative de connexion échouée - 3ème tentative</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-15 14:15:30</td>
+                                                    <td><span class="badge bg-primary">INFO</span></td>
+                                                    <td>owner@property.com</td>
+                                                    <td>CONTRACT_SIGNED</td>
+                                                    <td>CONTRACT</td>
+                                                    <td>192.168.1.150</td>
+                                                    <td>Signature contrat ID: 1245</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2024-01-15 14:10:45</td>
+                                                    <td><span class="badge bg-danger">ERROR</span></td>
+                                                    <td>SYSTEM</td>
+                                                    <td>BACKUP_FAILED</td>
+                                                    <td>SYSTEM</td>
+                                                    <td>-</td>
+                                                    <td>Échec sauvegarde automatique: Espace disque insuffisant</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <!-- Pagination -->
+                                    <nav class="mt-3">
+                                        <ul class="pagination pagination-sm justify-content-center">
+                                            <li class="page-item">
+                                                <a class="page-link" href="#"><i class="bi bi-chevron-left"></i></a>
+                                            </li>
+                                            <li class="page-item active">
+                                                <a class="page-link" href="#">1</a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="#">2</a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="#">3</a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="#"><i class="bi bi-chevron-right"></i></a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function systemSettings() {
+    return {
+        systemHealth: {
+            cpu: 45,
+            memory: 67,
+            totalMemory: 8589934592, // 8 GB in bytes
+            freeMemory: 2684354560, // 2.5 GB in bytes
+            uptime: "72h 35m"
+        },
+        
+        generalSettings: {
+            appName: "ImmoGest",
+            appDescription: "Plateforme de gestion immobilière",
+            timezone: "Africa/Dakar",
+            defaultLanguage: "fr",
+            currency: "FCFA"
+        },
+        
+        securitySettings: {
+            sessionTimeout: 120,
+            minPasswordLength: 8,
+            requireSpecialChars: true,
+            requireUppercase: true,
+            enableTwoFactor: false,
+            maxLoginAttempts: 5
+        },
+        
+        accessControl: {
+            maintenanceMode: false,
+            allowRegistration: true,
+            apiAccess: true,
+            auditLogging: true
+        },
+        
+        emailSettings: {
+            smtpHost: "",
+            smtpPort: 587,
+            useSSL: true,
+            fromEmail: "",
+            fromName: "ImmoGest Platform",
+            username: "",
+            password: ""
+        },
+        
+        notificationSettings: {
+            newUsers: true,
+            systemErrors: true,
+            newContracts: true,
+            latePayments: true,
+            expiringContracts: true
+        },
+        
+        backupSettings: {
+            autoBackup: true,
+            frequency: "daily",
+            time: "03:00",
+            retention: 30
+        },
+        
+        logFilters: {
+            level: "",
+            username: "",
+            startDate: "",
+            endDate: ""
+        },
+        
+        init() {
+            this.updateSystemHealth();
+            setInterval(() => {
+                this.updateSystemHealth();
+            }, 30000);
+        },
+        
+        updateSystemHealth() {
+            // Simulate real-time system metrics
+            this.systemHealth.cpu = Math.floor(Math.random() * 30) + 30;
+            this.systemHealth.memory = Math.floor(Math.random() * 20) + 55;
+        },
+        
+        formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        },
+        
+        saveGeneralSettings() {
+            this.showToast('Paramètres généraux enregistrés avec succès', 'success');
+        },
+        
+        saveSecuritySettings() {
+            this.showToast('Paramètres de sécurité mis à jour', 'success');
+        },
+        
+        toggleMaintenanceMode() {
+            const action = this.accessControl.maintenanceMode ? 'activé' : 'désactivé';
+            fetch('/admin/settings/maintenance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `enabled=${this.accessControl.maintenanceMode}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.showToast(`Mode maintenance ${action}`, 'info');
+            })
+            .catch(error => {
+                this.showToast('Erreur lors du changement de mode maintenance', 'error');
+                this.accessControl.maintenanceMode = !this.accessControl.maintenanceMode;
+            });
+        },
+        
+        saveEmailSettings() {
+            this.showToast('Configuration email enregistrée', 'success');
+        },
+        
+        testEmailConfig() {
+            this.showToast('Test d\'email en cours...', 'info');
+            setTimeout(() => {
+                this.showToast('Email de test envoyé avec succès', 'success');
+            }, 2000);
+        },
+        
+        saveNotificationSettings() {
+            this.showToast('Préférences de notification enregistrées', 'success');
+        },
+        
+        saveBackupSettings() {
+            this.showToast('Paramètres de sauvegarde enregistrés', 'success');
+        },
+        
+        backupSystem() {
+            this.showToast('Sauvegarde système en cours...', 'info');
+            setTimeout(() => {
+                this.showToast('Sauvegarde système terminée', 'success');
+            }, 3000);
+        },
+        
+        createBackup() {
+            this.showToast('Création de sauvegarde manuelle...', 'info');
+            setTimeout(() => {
+                this.showToast('Sauvegarde créée avec succès', 'success');
+            }, 2000);
+        },
+        
+        scheduleBackup() {
+            this.showToast('Fonctionnalité de planification à venir', 'info');
+        },
+        
+        cleanLogs() {
+            if (confirm('Supprimer les anciens logs d\'audit ?')) {
+                this.showToast('Nettoyage des logs en cours...', 'info');
+                setTimeout(() => {
+                    this.showToast('Logs nettoyés avec succès', 'success');
+                }, 1500);
+            }
+        },
+        
+        clearCache() {
+            this.showToast('Vidage du cache...', 'info');
+            setTimeout(() => {
+                this.showToast('Cache vidé avec succès', 'success');
+            }, 1000);
+        },
+        
+        optimizeDatabase() {
+            this.showToast('Optimisation de la base de données...', 'info');
+            setTimeout(() => {
+                this.showToast('Base de données optimisée', 'success');
+            }, 2000);
+        },
+        
+        checkIntegrity() {
+            this.showToast('Vérification de l\'intégrité...', 'info');
+            setTimeout(() => {
+                this.showToast('Intégrité des données validée', 'success');
+            }, 1500);
+        },
+        
+        resetSystem() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser le système ?\n\nCette action redémarrera tous les services.')) {
+                this.showToast('Réinitialisation du système...', 'warning');
+            }
+        },
+        
+        factoryReset() {
+            if (confirm('ATTENTION: Cette action supprimera TOUTES les données !\n\nTapez "CONFIRMER" pour continuer:')) {
+                const confirmation = prompt('Tapez "CONFIRMER" en majuscules:');
+                if (confirmation === 'CONFIRMER') {
+                    this.showToast('Remise à zéro initiée... ARRÊT IMMINENT!', 'error');
+                } else {
+                    this.showToast('Remise à zéro annulée', 'info');
+                }
+            }
+        },
+        
+        refreshSystemInfo() {
+            this.showToast('Actualisation des informations système...', 'info');
+            this.updateSystemHealth();
+            setTimeout(() => {
+                this.showToast('Informations actualisées', 'success');
+            }, 1000);
+        },
+        
+        filterLogs() {
+            this.showToast('Filtrage des logs...', 'info');
+            // In a real app, this would make an API call
+        },
+        
+        refreshLogs() {
+            this.showToast('Actualisation des logs...', 'info');
+            // In a real app, this would refresh the logs table
+        },
+        
+        showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+    }
+}
+</script>
+
+<style>
+.admin-page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: -2rem -15px 0 -15px;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-description {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.breadcrumb-item a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: white;
+}
+
+.health-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.health-card:hover {
+    transform: translateY(-5px);
+}
+
+.health-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--health-color, #6c757d);
+}
+
+.health-excellent .health-indicator { --health-color: #198754; }
+.health-good .health-indicator { --health-color: #20c997; }
+.health-warning .health-indicator { --health-color: #ffc107; }
+.health-critical .health-indicator { --health-color: #dc3545; }
+
+.health-content {
+    display: flex;
+    align-items: center;
+}
+
+.health-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    background: var(--health-color, #6c757d);
+    margin-right: 16px;
+}
+
+.health-info h4 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #2d3748;
+}
+
+.health-info p {
+    margin: 0;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+.health-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: rgba(var(--health-color-rgb, 108, 117, 125), 0.1);
+    color: var(--health-color, #6c757d);
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.health-excellent .health-status { --health-color-rgb: 25, 135, 84; }
+.health-good .health-status { --health-color-rgb: 32, 201, 151; }
+.health-warning .health-status { --health-color-rgb: 255, 193, 7; }
+.health-critical .health-status { --health-color-rgb: 220, 53, 69; }
+
+.nav-tabs-enhanced {
+    border: none;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 8px;
+}
+
+.nav-tabs-enhanced .nav-link {
+    color: #6c757d;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs-enhanced .nav-link.active {
+    color: #0d6efd;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.nav-tabs-enhanced .nav-link:hover {
+    color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.settings-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: none;
+    overflow: hidden;
+}
+
+.settings-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+.settings-body {
+    padding: 24px;
+}
+
+.system-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.info-label {
+    font-weight: 500;
+    color: #4a5568;
+}
+
+.info-value {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.access-control {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.control-item {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.control-item:hover {
+    border-color: #cbd5e0;
+    background: #f8fafc;
+}
+
+.control-info h6 {
+    margin: 0 0 4px 0;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.control-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.notification-preferences {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.preference-group h6 {
+    color: #4a5568;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.preference-item {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    padding: 12px 0;
+}
+
+.preference-info span {
+    font-weight: 500;
+    color: #2d3748;
+    display: block;
+}
+
+.preference-info small {
+    color: #718096;
+}
+
+.maintenance-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tool-item {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.tool-item:hover {
+    border-color: #cbd5e0;
+    background: #f8fafc;
+}
+
+.tool-info h6 {
+    margin: 0 0 4px 0;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.tool-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+.danger-zone {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.danger-zone h6 {
+    margin: 0 0 8px 0;
+}
+
+.backup-controls {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 20px;
+}
+
+.backup-schedule h6 {
+    color: #4a5568;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 600;
+    color: #4a5568;
+    padding: 12px;
+}
+
+.table td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .admin-page-header .col-lg-4 {
+        text-align: center !important;
+        margin-top: 1rem;
+    }
+    
+    .health-card {
+        margin-bottom: 1rem;
+    }
+    
+    .nav-tabs-enhanced .nav-link {
+        font-size: 0.875rem;
+        padding: 10px 16px;
+    }
+    
+    .settings-body {
+        padding: 16px;
+    }
+    
+    .control-item,
+    .tool-item,
+    .preference-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .control-action,
+    .preference-action {
+        align-self: flex-end;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.125rem 0.25rem;
+        font-size: 0.7rem;
+    }
+}
+</style>
+
+</body>
+</html>

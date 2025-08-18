@@ -1,27 +1,75 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Gestion des Immeubles - ImmoGest', ~{::content})}">
 <head>
-    <title>Liste des immeubles</title>
+    <title>Gestion des Immeubles - ImmoGest</title>
 </head>
 <body>
-<div>
-    <h1 class="mb-4">Immeubles</h1>
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Adresse</th>
-            <th>Description</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="im : ${immeubles}">
-            <td th:text="${im.nom}"></td>
-            <td th:text="${im.adresse}"></td>
-            <td th:text="${im.description}"></td>
-        </tr>
-        </tbody>
-    </table>
+<div th:fragment="content" class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-buildings text-primary"></i> Gestion des Immeubles</h1>
+        <button class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ajouter un Immeuble
+        </button>
+    </div>
+    
+    <div class="row">
+        <div th:each="immeuble : ${immeubles}" class="col-lg-6 col-xl-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-building"></i> 
+                        <span th:text="${immeuble.nom}">Nom Immeuble</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <i class="bi bi-geo-alt text-muted"></i>
+                        <strong>Adresse:</strong><br>
+                        <span th:text="${immeuble.adresse}">Adresse</span>
+                    </p>
+                    <p class="card-text">
+                        <i class="bi bi-file-text text-muted"></i>
+                        <strong>Description:</strong><br>
+                        <span th:text="${immeuble.description}">Description</span>
+                    </p>
+                    
+                    <div th:if="${immeuble.equipements != null and !immeuble.equipements.isEmpty()}">
+                        <p class="mb-2">
+                            <i class="bi bi-gear text-muted"></i>
+                            <strong>Équipements:</strong>
+                        </p>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span th:each="equipement : ${immeuble.equipements}" 
+                                  class="badge bg-secondary" 
+                                  th:text="${equipement}">Équipement</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between">
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-eye"></i> Détails
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message si aucun immeuble -->
+        <div th:if="${immeubles == null or immeubles.isEmpty()}" class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i>
+                <strong>Aucun immeuble trouvé</strong><br>
+                Commencez par ajouter votre premier immeuble.
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

@@ -6,6 +6,7 @@ import org.example.service.LocataireService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class LocataireServiceImpl implements LocataireService {
@@ -23,6 +24,16 @@ public class LocataireServiceImpl implements LocataireService {
     @Override
     public Locataire findById(Long id) {
         return repository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Optional<Locataire> findByEmailOpt(String email) {
+        return repository.findByEmail(email);
+    }
+
+    @Override
+    public Locataire findByEmail(String email) {
+        return repository.findByEmail(email).orElse(null);
     }
 
     @Override

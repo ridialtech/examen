@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('ImmoGest - Gestion Immobilière Sénégalaise', ~{::content})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ImmoGest - Plateforme de gestion immobilière au Sénégal. Trouvez votre logement idéal à Dakar, Saint-Louis, Thiès et partout au Sénégal.">
+    <meta name="keywords" content="immobilier, Sénégal, location, appartement, maison, Dakar, gestion immobilière">
+    <meta name="author" content="ImmoGest">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
+    <meta property="og:title" content="ImmoGest - Gestion Immobilière Sénégalaise">
+    <meta property="og:description" content="Trouvez votre logement idéal au Sénégal avec ImmoGest">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="ImmoGest - Gestion Immobilière Sénégalaise">
+    <meta property="twitter:description" content="Trouvez votre logement idéal au Sénégal avec ImmoGest">
+    
+    <title>ImmoGest - Gestion Immobilière Sénégalaise</title>
+    
+    <style>
+        /* Couleurs sénégalaises inspirées du drapeau et de la culture */
+        :root {
+            --senegal-green: #00B04F;
+            --senegal-yellow: #FFD700;
+            --senegal-red: #CE1126;
+            --senegal-orange: #FF6B35;
+            --african-brown: #8B4513;
+            --sahel-beige: #F5DEB3;
+            --ocean-blue: #006994;
+            --terracotta: #CD853F;
+        }
+        
+        /* Hero section avec dégradé inspiré du coucher de soleil sénégalais */
+        .senegal-hero {
+            background: linear-gradient(135deg, var(--ocean-blue) 0%, var(--senegal-green) 50%, var(--senegal-yellow) 100%);
+            color: white;
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .senegal-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="0.3" fill="rgba(255,255,255,0.05)"/><circle cx="40" cy="70" r="0.4" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+        
+        .cultural-pattern {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        
+        .cultural-pattern::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+        
+        /* Cards avec touches africaines */
+        .african-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .african-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .african-card .card-header {
+            background: linear-gradient(45deg, var(--senegal-green), var(--ocean-blue));
+            border: none;
+            padding: 1.2rem;
+        }
+        
+        .price-tag {
+            background: linear-gradient(45deg, var(--senegal-yellow), var(--senegal-orange));
+            color: #333;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-size: 1.1rem;
+        }
+        
+        /* Badges inspirés des tissus wax */
+        .wax-badge {
+            background: linear-gradient(45deg, var(--senegal-red), var(--senegal-orange));
+            border: none;
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            font-weight: 500;
+        }
+        
+        /* Section statistiques avec design africain */
+        .stats-card {
+            background: linear-gradient(135deg, white, var(--sahel-beige));
+            border: 2px solid var(--senegal-yellow);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(206, 17, 38, 0.2);
+        }
+        
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--senegal-green), var(--ocean-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* Boutons avec style sénégalais */
+        .btn-senegal {
+            background: linear-gradient(45deg, var(--senegal-green), var(--ocean-blue));
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-senegal:hover {
+            background: linear-gradient(45deg, var(--ocean-blue), var(--senegal-green));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 105, 148, 0.3);
+            color: white;
+        }
+        
+        .btn-african {
+            background: linear-gradient(45deg, var(--senegal-yellow), var(--senegal-orange));
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-african:hover {
+            background: linear-gradient(45deg, var(--senegal-orange), var(--senegal-red));
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Section call-to-action */
+        .cta-section {
+            background: linear-gradient(135deg, var(--senegal-red) 0%, var(--senegal-orange) 100%);
+            color: white;
+            padding: 3rem 0;
+            margin: 3rem 0;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+        
+        /* Animations africaines */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .senegal-hero {
+                padding: 2rem 0;
+            }
+            
+            .display-3 {
+                font-size: 2rem !important;
+            }
+            
+            .cultural-pattern {
+                display: none;
+            }
+        }
+        
+        /* Couleurs de texte spécifiques */
+        .text-senegal-green { color: var(--senegal-green) !important; }
+        .text-senegal-yellow { color: var(--senegal-yellow) !important; }
+        .text-ocean-blue { color: var(--ocean-blue) !important; }
+        .text-african-brown { color: var(--african-brown) !important; }
+    </style>
+</head>
+<body>
+<div th:fragment="content">
+    <!-- Hero Section Sénégalaise -->
+    <section class="senegal-hero">
+        <div class="cultural-pattern"></div>
+        <div class="container position-relative">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-3 fw-bold mb-4">
+                        <span class="text-white">ImmoGest</span><br>
+                        <span style="color: var(--senegal-yellow);">Gestion Immobilière</span><br>
+                        <span style="color: var(--sahel-beige);">Sénégalaise</span>
+                    </h1>
+                    <p class="lead mb-4 fs-5">
+                        Découvrez les plus beaux logements du Sénégal. De Dakar à Saint-Louis, 
+                        de Thiès à Ziguinchor, trouvez votre chez-vous idéal dans la Téranga.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a th:href="@{/unites}" class="btn btn-senegal btn-lg">
+                            <i class="bi bi-search me-2"></i> Découvrir nos logements
+                        </a>
+                        <a th:href="@{/login}" class="btn btn-african btn-lg">
+                            <i class="bi bi-person-circle me-2"></i> Se connecter
+                        </a>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-award text-warning fs-2"></i>
+                        <div>
+                            <strong>Plateforme certifiée</strong><br>
+                            <small class="opacity-75">Gestion immobilière de confiance</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stats-card text-center p-3">
+                                <div class="stats-icon">
+                                    <i class="bi bi-buildings"></i>
+                                </div>
+                                <h3 class="fw-bold text-ocean-blue" th:text="${totalImmeubles}">0</h3>
+                                <p class="mb-0 text-african-brown fw-medium">Immeubles<br>de qualité</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stats-card text-center p-3">
+                                <div class="stats-icon">
+                                    <i class="bi bi-house-door"></i>
+                                </div>
+                                <h3 class="fw-bold text-senegal-green" th:text="${totalUnites}">0</h3>
+                                <p class="mb-0 text-african-brown fw-medium">Logements<br>disponibles</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stats-card text-center p-3 float-animation">
+                                <div class="stats-icon">
+                                    <i class="bi bi-house-check"></i>
+                                </div>
+                                <h3 class="fw-bold text-senegal-red" th:text="${unitesDisponibles}">0</h3>
+                                <p class="mb-0 text-african-brown fw-medium">Prêts à être loués dès maintenant</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <!-- Logements disponibles -->
+        <section class="mb-5">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold text-ocean-blue mb-3">
+                    <i class="bi bi-house-heart me-3"></i>Logements Disponibles à la Location
+                </h2>
+                <p class="lead text-african-brown">Découvrez nos plus belles résidences dans tout le Sénégal</p>
+                <div class="mx-auto" style="width: 100px; height: 3px; background: linear-gradient(to right, var(--senegal-green), var(--senegal-yellow), var(--senegal-red));"></div>
+            </div>
+
+            <div class="row g-4" th:if="${unitesALouer != null and !unitesALouer.isEmpty()}">
+                <div class="col-lg-4 col-md-6" th:each="unite : ${unitesALouer}">
+                    <div class="african-card h-100">
+                        <div class="card-header text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 fw-bold">
+                                    <i class="bi bi-key"></i> Unité <span th:text="${unite.numero}">101</span>
+                                </h5>
+                                <span class="wax-badge">
+                                    <i class="bi bi-check-circle me-1"></i>Disponible
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <h5 class="text-ocean-blue mb-2 fw-bold" th:text="${unite.immeuble?.nom ?: 'Résidence'}">Résidence</h5>
+                                <p class="text-muted mb-0">
+                                    <i class="bi bi-geo-alt text-senegal-red me-1"></i>
+                                    <span th:text="${unite.immeuble?.adresse ?: 'Adresse'}">Adresse</span>
+                                </p>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-6">
+                                    <div class="text-center p-2 rounded" style="background: rgba(0, 176, 79, 0.1);">
+                                        <i class="bi bi-rulers text-senegal-green fs-4 mb-1"></i>
+                                        <div class="fw-bold text-senegal-green" th:text="${unite.surface} + ' m²'">45 m²</div>
+                                        <small class="text-muted">Surface</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-center p-2 rounded" style="background: rgba(0, 105, 148, 0.1);">
+                                        <i class="bi bi-door-open text-ocean-blue fs-4 mb-1"></i>
+                                        <div class="fw-bold text-ocean-blue" th:text="${unite.pieces}">2</div>
+                                        <small class="text-muted">Pièces</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">Loyer mensuel</small>
+                                    <div class="price-tag">
+                                        <span th:text="${#numbers.formatInteger(unite.loyer, 0, 'DEFAULT')} + ' FCFA'">400,000 FCFA</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline-primary btn-sm px-3">
+                                    <i class="bi bi-eye me-1"></i> Visiter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${unitesALouer == null or unitesALouer.isEmpty()}" class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-house-exclamation display-1" style="color: var(--senegal-yellow);"></i>
+                </div>
+                <h4 class="mb-3 text-african-brown">Aucun logement disponible actuellement</h4>
+                <p class="text-muted">Nos équipes travaillent pour vous proposer de nouveaux logements bientôt.</p>
+                <p class="fw-bold text-senegal-green">Revenez découvrir nos nouvelles offres !</p>
+            </div>
+
+            <div class="text-center mt-4">
+                <a th:href="@{/unites}" class="btn btn-senegal btn-lg">
+                    <i class="bi bi-collection me-2"></i> Voir tous nos logements
+                </a>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="cta-section">
+            <div class="container text-center position-relative">
+                <h2 class="display-6 fw-bold mb-3">Prêt à trouver votre nouveau chez-vous ?</h2>
+                <p class="lead mb-4">Rejoignez des milliers de Sénégalais qui nous font confiance pour leur logement</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a th:href="@{/register}" class="btn btn-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i> Créer un compte
+                    </a>
+                    <a th:href="@{/unites}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-search me-2"></i> Rechercher un logement
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nos immeubles -->
+        <section class="mb-5" th:if="${immeubles != null and !immeubles.isEmpty()}">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold text-ocean-blue mb-3">
+                    <i class="bi bi-buildings me-3"></i>Nos Résidences d'Exception
+                </h2>
+                <p class="lead text-african-brown">Des résidences modernes dans les meilleurs quartiers du Sénégal</p>
+                <div class="mx-auto" style="width: 100px; height: 3px; background: linear-gradient(to right, var(--senegal-green), var(--senegal-yellow), var(--senegal-red));"></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4" th:each="immeuble : ${immeubles}">
+                    <div class="african-card h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start mb-4">
+                                <div class="stats-icon me-3">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title fw-bold text-ocean-blue mb-2" th:text="${immeuble.nom}">Résidence</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-geo-alt text-senegal-red me-1"></i>
+                                        <span th:text="${immeuble.adresse}">Adresse</span>
+                                    </p>
+                                    <p class="text-secondary small" th:text="${immeuble.description}">Description</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button class="btn btn-african">
+                                    <i class="bi bi-info-circle me-1"></i> Découvrir la résidence
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section class="mb-5">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold text-ocean-blue mb-3">
+                    <i class="bi bi-gear me-3"></i>Nos Services
+                </h2>
+                <p class="lead text-african-brown">Une gestion immobilière complète et moderne</p>
+                <div class="mx-auto" style="width: 100px; height: 3px; background: linear-gradient(to right, var(--senegal-green), var(--senegal-yellow), var(--senegal-red));"></div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="african-card text-center h-100">
+                        <div class="card-body p-4">
+                            <div class="stats-icon mx-auto mb-3">
+                                <i class="bi bi-house-check"></i>
+                            </div>
+                            <h5 class="card-title text-ocean-blue fw-bold">Location</h5>
+                            <p class="card-text text-muted">Trouvez rapidement le logement parfait adapté à vos besoins et votre budget</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="african-card text-center h-100">
+                        <div class="card-body p-4">
+                            <div class="stats-icon mx-auto mb-3">
+                                <i class="bi bi-tools"></i>
+                            </div>
+                            <h5 class="card-title text-senegal-green fw-bold">Maintenance</h5>
+                            <p class="card-text text-muted">Service de maintenance 24h/7j pour assurer votre confort au quotidien</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="african-card text-center h-100">
+                        <div class="card-body p-4">
+                            <div class="stats-icon mx-auto mb-3">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <h5 class="card-title text-senegal-red fw-bold">Sécurité</h5>
+                            <p class="card-text text-muted">Résidences sécurisées avec gardiennage et systèmes de surveillance modernes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="african-card text-center h-100">
+                        <div class="card-body p-4">
+                            <div class="stats-icon mx-auto mb-3">
+                                <i class="bi bi-headset"></i>
+                            </div>
+                            <h5 class="card-title text-senegal-yellow fw-bold" style="color: var(--african-brown) !important;">Support</h5>
+                            <p class="card-text text-muted">Équipe dédiée pour vous accompagner dans toutes vos démarches</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

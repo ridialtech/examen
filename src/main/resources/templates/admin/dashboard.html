@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Dashboard Admin Avancé - ImmoGest', ~{::content})}">
+<head>
+    <title>Dashboard Admin Avancé - ImmoGest</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+<div th:fragment="content">
+    <!-- Enhanced Admin Header -->
+    <div class="admin-header bg-gradient-primary text-white">
+        <div class="container-fluid">
+            <div class="row align-items-center py-4">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center">
+                        <div class="admin-avatar me-4">
+                            <i class="bi bi-shield-check display-4"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-5 fw-bold mb-2">Centre de Contrôle Administrateur</h1>
+                            <p class="lead mb-0 opacity-75">Gestion complète et analytics avancés de la plateforme ImmoGest</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-light btn-sm" onclick="refreshDashboard()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                        </button>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-gear me-1"></i>Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/admin/reports"><i class="bi bi-file-earmark-bar-graph me-2"></i>Rapports</a></li>
+                                <li><a class="dropdown-item" href="/admin/users"><i class="bi bi-people me-2"></i>Utilisateurs</a></li>
+                                <li><a class="dropdown-item" href="/admin/settings"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="toggleMaintenanceMode()"><i class="bi bi-exclamation-triangle me-2"></i>Mode maintenance</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4" x-data="adminDashboard()">
+        <!-- KPI Cards with Real-time Updates -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card kpi-primary">
+                    <div class="kpi-content">
+                        <div class="kpi-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3 class="kpi-value" th:text="${totalUsers ?: 0}">0</h3>
+                            <p class="kpi-label">Utilisateurs Total</p>
+                            <span class="kpi-change positive">
+                                <i class="bi bi-arrow-up"></i> +12%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-sparkline">
+                        <canvas id="usersSparkline" width="100" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card kpi-success">
+                    <div class="kpi-content">
+                        <div class="kpi-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3 class="kpi-value" th:text="${#numbers.formatDecimal(revenusMensuels ?: 0, 0, 'DEFAULT')} + ' FCFA'">0 FCFA</h3>
+                            <p class="kpi-label">Revenus Mensuels</p>
+                            <span class="kpi-change positive">
+                                <i class="bi bi-arrow-up"></i> +8.5%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-sparkline">
+                        <canvas id="revenueSparkline" width="100" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card kpi-info">
+                    <div class="kpi-content">
+                        <div class="kpi-icon">
+                            <i class="bi bi-buildings"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3 class="kpi-value" th:text="${totalImmeubles ?: 0}">0</h3>
+                            <p class="kpi-label">Immeubles</p>
+                            <span class="kpi-change neutral">
+                                <i class="bi bi-dash"></i> 0%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-sparkline">
+                        <canvas id="buildingsSparkline" width="100" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-card kpi-warning">
+                    <div class="kpi-content">
+                        <div class="kpi-icon">
+                            <i class="bi bi-percent"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3 class="kpi-value" th:text="${#numbers.formatDecimal(tauxOccupation ?: 0, 1, 'DEFAULT')} + '%'">0%</h3>
+                            <p class="kpi-label">Taux d'Occupation</p>
+                            <span class="kpi-change positive">
+                                <i class="bi bi-arrow-up"></i> +2.1%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="kpi-sparkline">
+                        <canvas id="occupancySparkline" width="100" height="30"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Analytics Section -->
+        <div class="row g-4 mb-5">
+            <!-- Revenue Analytics -->
+            <div class="col-lg-8">
+                <div class="analytics-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up text-primary me-2"></i>
+                            Analytics des Revenus
+                        </h5>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary active" onclick="changeRevenueView('monthly')">Mensuel</button>
+                            <button type="button" class="btn btn-outline-primary" onclick="changeRevenueView('quarterly')">Trimestriel</button>
+                            <button type="button" class="btn btn-outline-primary" onclick="changeRevenueView('yearly')">Annuel</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="revenueChart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-4 text-center">
+                                <div class="metric-item">
+                                    <h6 class="text-success mb-1">Revenus Confirmés</h6>
+                                    <div class="h4 mb-0 text-success">89.2%</div>
+                                </div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <div class="metric-item">
+                                    <h6 class="text-warning mb-1">En Attente</h6>
+                                    <div class="h4 mb-0 text-warning">7.8%</div>
+                                </div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <div class="metric-item">
+                                    <h6 class="text-danger mb-1">En Retard</h6>
+                                    <div class="h4 mb-0 text-danger">3.0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time System Status -->
+            <div class="col-lg-4">
+                <div class="analytics-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cpu text-info me-2"></i>
+                            État du Système
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- System Health Indicators -->
+                        <div class="system-metric mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Charge CPU</span>
+                                <span class="fw-bold" x-text="systemMetrics.cpu + '%'">45%</span>
+                            </div>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-primary" x-bind:style="'width: ' + systemMetrics.cpu + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="system-metric mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Mémoire Utilisée</span>
+                                <span class="fw-bold" x-text="systemMetrics.memory + '%'">67%</span>
+                            </div>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-warning" x-bind:style="'width: ' + systemMetrics.memory + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="system-metric mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Base de Données</span>
+                                <span class="badge bg-success">Opérationnelle</span>
+                            </div>
+                        </div>
+
+                        <div class="system-metric mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Utilisateurs Connectés</span>
+                                <span class="fw-bold" x-text="systemMetrics.activeUsers">23</span>
+                            </div>
+                        </div>
+
+                        <!-- Recent System Events -->
+                        <h6 class="text-muted mb-3">Événements Récents</h6>
+                        <div class="system-events">
+                            <div class="event-item">
+                                <div class="event-indicator bg-success"></div>
+                                <div class="event-content">
+                                    <small class="text-muted">Il y a 5 min</small>
+                                    <div class="event-text">Sauvegarde automatique terminée</div>
+                                </div>
+                            </div>
+                            <div class="event-item">
+                                <div class="event-indicator bg-info"></div>
+                                <div class="event-content">
+                                    <small class="text-muted">Il y a 12 min</small>
+                                    <div class="event-text">Nouveau utilisateur inscrit</div>
+                                </div>
+                            </div>
+                            <div class="event-item">
+                                <div class="event-indicator bg-warning"></div>
+                                <div class="event-content">
+                                    <small class="text-muted">Il y a 1h</small>
+                                    <div class="event-text">Maintenance planifiée à 23h</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Distribution Charts -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-4">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-pie-chart text-info me-2"></i>
+                            Répartition des Utilisateurs
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="userDistributionChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-building text-success me-2"></i>
+                            Types d'Unités
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="unitTypesChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cash text-warning me-2"></i>
+                            Statuts des Paiements
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="paymentStatusChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Quick Actions -->
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <h3 class="mb-4">
+                    <i class="bi bi-lightning-fill text-warning me-2"></i>
+                    Actions Rapides de Gestion
+                </h3>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/users" class="quick-action-card">
+                    <div class="quick-action-icon bg-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <h5>Gestion Utilisateurs</h5>
+                        <p class="text-muted">CRUD complet, gestion des rôles et permissions</p>
+                        <div class="quick-action-badge">
+                            <span class="badge bg-primary" th:text="${totalUsers ?: 0}">0</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/reports" class="quick-action-card">
+                    <div class="quick-action-icon bg-success">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <h5>Rapports Avancés</h5>
+                        <p class="text-muted">Analytics détaillés et export de données</p>
+                        <div class="quick-action-badge">
+                            <span class="badge bg-success">Nouveau</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/admin/settings" class="quick-action-card">
+                    <div class="quick-action-icon bg-info">
+                        <i class="bi bi-gear-fill"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <h5>Configuration Système</h5>
+                        <p class="text-muted">Paramètres globaux et maintenance</p>
+                        <div class="quick-action-badge">
+                            <span class="badge bg-info">Config</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="#" onclick="showBulkOperations()" class="quick-action-card">
+                    <div class="quick-action-icon bg-warning">
+                        <i class="bi bi-stack"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <h5>Opérations en Lot</h5>
+                        <p class="text-muted">Actions groupées sur les données</p>
+                        <div class="quick-action-badge">
+                            <span class="badge bg-warning">Batch</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity Feed -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="analytics-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-activity text-primary me-2"></i>
+                            Flux d'Activité en Temps Réel
+                        </h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadRecentActivities()">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="activityFeed" class="activity-feed">
+                            <!-- Dynamic content loaded via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                            Alertes Importantes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert-item alert-warning">
+                            <div class="alert-icon">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <div class="alert-content">
+                                <h6>Paiements en Retard</h6>
+                                <p class="mb-1" th:text="${paiementsEnRetard?.size() ?: 0} + ' paiement(s) nécessitent une attention'">3 paiements nécessitent une attention</p>
+                                <small class="text-muted">Dernière vérification: Il y a 15 min</small>
+                            </div>
+                        </div>
+
+                        <div class="alert-item alert-info">
+                            <div class="alert-icon">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div class="alert-content">
+                                <h6>Contrats Expirants</h6>
+                                <p class="mb-1" th:text="${contratsExpirantBientot?.size() ?: 0} + ' contrat(s) expirent dans 30 jours'">5 contrats expirent dans 30 jours</p>
+                                <small class="text-muted">Prochaine vérification: Dans 1h</small>
+                            </div>
+                        </div>
+
+                        <div class="alert-item alert-success">
+                            <div class="alert-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div class="alert-content">
+                                <h6>Système Opérationnel</h6>
+                                <p class="mb-1">Tous les services fonctionnent normalement</p>
+                                <small class="text-muted">Dernière vérification: Il y a 2 min</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alpine.js Dashboard Data -->
+<script>
+function adminDashboard() {
+    return {
+        systemMetrics: {
+            cpu: 45,
+            memory: 67,
+            activeUsers: 23
+        },
+        
+        init() {
+            this.updateSystemMetrics();
+            setInterval(() => {
+                this.updateSystemMetrics();
+            }, 30000); // Update every 30 seconds
+        },
+        
+        updateSystemMetrics() {
+            // Simulate real-time data updates
+            this.systemMetrics.cpu = Math.floor(Math.random() * 40) + 30;
+            this.systemMetrics.memory = Math.floor(Math.random() * 30) + 50;
+            this.systemMetrics.activeUsers = Math.floor(Math.random() * 20) + 15;
+        }
+    }
+}
+
+// Chart.js initialization
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+    loadRecentActivities();
+});
+
+function initializeCharts() {
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+            datasets: [{
+                label: 'Revenus (FCFA)',
+                data: [1200000, 1450000, 1300000, 1600000, 1800000, 1750000, 1900000, 1650000, 1720000, 1850000, 1950000, 2100000],
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value.toLocaleString() + ' FCFA';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // User Distribution Chart
+    const userDistCtx = document.getElementById('userDistributionChart').getContext('2d');
+    new Chart(userDistCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Admins', 'Propriétaires', 'Locataires'],
+            datasets: [{
+                data: [5, 25, 120],
+                backgroundColor: ['#dc3545', '#fd7e14', '#0d6efd'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Unit Types Chart
+    const unitTypesCtx = document.getElementById('unitTypesChart').getContext('2d');
+    new Chart(unitTypesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Studio', '1 Chambre', '2 Chambres', '3+ Chambres'],
+            datasets: [{
+                data: [25, 45, 30, 15],
+                backgroundColor: ['#20c997', '#198754', '#ffc107', '#fd7e14'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Payment Status Chart
+    const paymentStatusCtx = document.getElementById('paymentStatusChart').getContext('2d');
+    new Chart(paymentStatusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Payés', 'En Attente', 'En Retard'],
+            datasets: [{
+                data: [89, 8, 3],
+                backgroundColor: ['#198754', '#ffc107', '#dc3545'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Sparklines
+    createSparkline('usersSparkline', [12, 19, 15, 25, 22, 30, 28], '#0d6efd');
+    createSparkline('revenueSparkline', [1200, 1450, 1300, 1600, 1800, 1750, 1900], '#198754');
+    createSparkline('buildingsSparkline', [8, 8, 9, 9, 10, 10, 10], '#17a2b8');
+    createSparkline('occupancySparkline', [75, 78, 82, 85, 88, 91, 93], '#ffc107');
+}
+
+function createSparkline(canvasId, data, color) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: data.length}, (_, i) => i + 1),
+            datasets: [{
+                data: data,
+                borderColor: color,
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { display: false },
+                y: { display: false }
+            }
+        }
+    });
+}
+
+function refreshDashboard() {
+    window.location.reload();
+}
+
+function changeRevenueView(period) {
+    // Update active button
+    document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // In a real application, this would fetch new data
+    console.log('Changing revenue view to:', period);
+}
+
+function loadRecentActivities() {
+    const feed = document.getElementById('activityFeed');
+    
+    // Simulate loading recent activities
+    const activities = [
+        { time: 'Il y a 2 min', type: 'success', message: 'Nouvel utilisateur inscrit: Jean Dupont' },
+        { time: 'Il y a 5 min', type: 'info', message: 'Paiement reçu: 650,000 FCFA' },
+        { time: 'Il y a 12 min', type: 'warning', message: 'Contrat expirant: Unité 301 dans 15 jours' },
+        { time: 'Il y a 18 min', type: 'success', message: 'Nouveau contrat signé: Résidence Les Palmiers' },
+        { time: 'Il y a 25 min', type: 'info', message: 'Maintenance programmée: Tour Horizon demain' }
+    ];
+    
+    feed.innerHTML = activities.map(activity => `
+        <div class="activity-item">
+            <div class="activity-indicator bg-${activity.type === 'success' ? 'success' : activity.type === 'warning' ? 'warning' : 'info'}"></div>
+            <div class="activity-content">
+                <small class="text-muted">${activity.time}</small>
+                <div class="activity-text">${activity.message}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleMaintenanceMode() {
+    if(confirm('Êtes-vous sûr de vouloir activer/désactiver le mode maintenance ?')) {
+        // Make API call to toggle maintenance mode
+        fetch('/admin/settings/maintenance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'enabled=true'
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Erreur lors du changement de mode maintenance');
+        });
+    }
+}
+
+function showBulkOperations() {
+    alert('Fonctionnalité d\'opérations en lot à venir...');
+}
+</script>
+
+<style>
+/* Enhanced Admin Dashboard Styles */
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.admin-avatar {
+    width: 80px;
+    height: 80px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.kpi-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--kpi-color, #6c757d);
+}
+
+.kpi-primary::before { --kpi-color: #0d6efd; }
+.kpi-success::before { --kpi-color: #198754; }
+.kpi-info::before { --kpi-color: #0dcaf0; }
+.kpi-warning::before { --kpi-color: #ffc107; }
+
+.kpi-content {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.kpi-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+    font-size: 24px;
+    color: white;
+    background: var(--kpi-color, #6c757d);
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #2d3748;
+}
+
+.kpi-label {
+    margin: 0;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+.kpi-change {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 20px;
+    margin-top: 8px;
+    display: inline-block;
+}
+
+.kpi-change.positive {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.kpi-change.neutral {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.kpi-sparkline {
+    height: 40px;
+    margin-top: 16px;
+}
+
+.analytics-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: none;
+    overflow: hidden;
+}
+
+.analytics-card .card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 20px 24px;
+}
+
+.analytics-card .card-body {
+    padding: 24px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+.progress-sm {
+    height: 6px;
+    border-radius: 3px;
+}
+
+.system-metric {
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.system-metric:last-child {
+    border-bottom: none;
+}
+
+.system-events {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.event-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.event-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.event-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 12px;
+    margin-top: 4px;
+    flex-shrink: 0;
+}
+
+.event-content {
+    flex: 1;
+}
+
+.event-text {
+    font-size: 0.875rem;
+    color: #4a5568;
+}
+
+.quick-action-card {
+    display: block;
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    color: inherit;
+    text-decoration: none;
+}
+
+.quick-action-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    margin-bottom: 16px;
+}
+
+.quick-action-content h5 {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2d3748;
+}
+
+.quick-action-content p {
+    font-size: 0.875rem;
+    margin-bottom: 16px;
+}
+
+.quick-action-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+.activity-feed {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.activity-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 16px;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-text {
+    font-size: 0.875rem;
+    color: #4a5568;
+    font-weight: 500;
+}
+
+.alert-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.alert-warning {
+    background: #fef3c7;
+    border: 1px solid #fbbf24;
+}
+
+.alert-info {
+    background: #dbeafe;
+    border: 1px solid #60a5fa;
+}
+
+.alert-success {
+    background: #dcfce7;
+    border: 1px solid #4ade80;
+}
+
+.alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.alert-warning .alert-icon {
+    background: #fbbf24;
+    color: white;
+}
+
+.alert-info .alert-icon {
+    background: #60a5fa;
+    color: white;
+}
+
+.alert-success .alert-icon {
+    background: #4ade80;
+    color: white;
+}
+
+.alert-content h6 {
+    margin: 0 0 4px 0;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.alert-content p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #4b5563;
+}
+
+.metric-item {
+    padding: 16px;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+@media (max-width: 768px) {
+    .admin-header .row {
+        text-align: center !important;
+    }
+    
+    .admin-header .col-lg-4 {
+        margin-top: 20px;
+    }
+    
+    .kpi-card {
+        margin-bottom: 20px;
+    }
+    
+    .quick-action-card {
+        margin-bottom: 20px;
+    }
+}
+</style>
+
+</body>
+</html>

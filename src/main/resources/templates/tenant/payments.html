@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Mes Paiements - Locataire - ImmoGest', ~{::content})}">
+<head>
+    <title>Mes Paiements - Locataire - ImmoGest</title>
+    <style>
+        .payment-card {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        .payment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .payment-status {
+            border-radius: 50px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .payment-status.paid {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        .payment-status.pending {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        .payment-status.overdue {
+            background: linear-gradient(135deg, #dc3545, #e74c3c);
+            color: white;
+        }
+        .payment-amount {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .payment-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .stats-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            border: none;
+        }
+        .btn-pay-now {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-pay-now:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div th:fragment="content" class="container-fluid py-4">
+    
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-credit-card text-primary me-2"></i>
+                Mes Paiements
+            </h1>
+            <p class="text-muted mb-0">Historique et suivi de vos paiements de loyer</p>
+        </div>
+        <a th:href="@{/tenant/dashboard}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+
+    <!-- Résumé des paiements -->
+    <div class="card stats-summary mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <div class="h2 mb-1" th:text="${paiements != null ? paiements.stream().filter(p -> p.statut.equals('payé')).count() : 0}">2</div>
+                    <div class="opacity-75">Paiements Effectués</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="h2 mb-1" th:text="${paiements != null ? paiements.stream().filter(p -> p.statut.equals('en_attente')).count() : 0}">1</div>
+                    <div class="opacity-75">En Attente</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="h2 mb-1" th:text="${#numbers.formatInteger(paiements != null ? paiements.stream().filter(p -> p.statut.equals('payé')).mapToDouble(p -> p.montant).sum() : 0, 0, 'DEFAULT')}">1,500,000</div>
+                    <div class="opacity-75">Total Payé (FCFA)</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="h2 mb-1" th:text="${#numbers.formatInteger(paiements != null ? paiements.stream().filter(p -> p.statut.equals('en_attente')).mapToDouble(p -> p.montant).sum() : 0, 0, 'DEFAULT')}">750,000</div>
+                    <div class="opacity-75">À Payer (FCFA)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des paiements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul text-info me-2"></i>
+                        Historique des Paiements
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${paiements != null && !paiements.isEmpty()}">
+                        <div th:each="paiement, iterStat : ${paiements}" 
+                             class="border-bottom last:border-0 p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-2 text-center mb-3 mb-md-0">
+                                    <div class="payment-status"
+                                         th:classappend="${paiement.statut == 'payé' ? 'paid' : 
+                                                         (paiement.datePaiement != null && paiement.datePaiement.isBefore(T(java.time.LocalDate).now()) && paiement.statut == 'en_attente') ? 'overdue' : 'pending'}">
+                                        <i th:class="'bi ' + ${paiement.statut == 'payé' ? 'bi-check-circle' : 
+                                                     (paiement.datePaiement != null && paiement.datePaiement.isBefore(T(java.time.LocalDate).now()) && paiement.statut == 'en_attente') ? 'bi-exclamation-triangle' : 'bi-clock'}" 
+                                           class="me-1"></i>
+                                        <span th:text="${paiement.statut == 'payé' ? 'Payé' : 
+                                                       (paiement.datePaiement != null && paiement.datePaiement.isBefore(T(java.time.LocalDate).now()) && paiement.statut == 'en_attente') ? 'En retard' : 'En attente'}">Payé</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3 mb-3 mb-md-0">
+                                    <div class="payment-date">
+                                        <i class="bi bi-calendar3 me-2"></i>
+                                        <span th:text="${#temporals.format(paiement.datePaiement, 'dd MMMM yyyy', new java.util.Locale('fr'))}">15 janvier 2024</span>
+                                    </div>
+                                    <div class="text-muted small">
+                                        <span th:text="'Mois de ' + ${#temporals.format(paiement.datePaiement, 'MMMM yyyy', new java.util.Locale('fr'))}">Mois de janvier 2024</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3 mb-3 mb-md-0">
+                                    <div class="payment-amount" th:text="${#numbers.formatInteger(paiement.montant, 0, 'DEFAULT')} + ' FCFA'">750,000 FCFA</div>
+                                    <div class="text-muted small">Loyer mensuel</div>
+                                </div>
+                                
+                                <div class="col-md-2 mb-3 mb-md-0">
+                                    <div class="text-muted small">
+                                        <i class="bi bi-file-text me-1"></i>
+                                        Contrat #<span th:text="${paiement.contrat?.id ?: 'N/A'}">1</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-2 text-end">
+                                    <div th:if="${paiement.statut == 'en_attente'}" class="mb-2">
+                                        <button class="btn btn-pay-now btn-sm">
+                                            <i class="bi bi-credit-card me-1"></i>Payer
+                                        </button>
+                                    </div>
+                                    <div th:if="${paiement.statut == 'payé'}">
+                                        <button class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-download me-1"></i>Reçu
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Détails supplémentaires pour les paiements en retard -->
+                            <div th:if="${paiement.datePaiement != null && paiement.datePaiement.isBefore(T(java.time.LocalDate).now()) && paiement.statut == 'en_attente'}" 
+                                 class="mt-3 p-3 bg-light rounded">
+                                <div class="d-flex align-items-center text-danger">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <small>
+                                        <strong>Paiement en retard</strong> - 
+                                        Échéance dépassée de 
+                                        <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(paiement.datePaiement, T(java.time.LocalDate).now())}">5</span> jour(s).
+                                        Veuillez régulariser rapidement.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Message si aucun paiement -->
+                    <div th:if="${paiements == null || paiements.isEmpty()}" class="text-center py-5">
+                        <i class="bi bi-credit-card display-1 text-muted"></i>
+                        <h4 class="mt-3 text-muted">Aucun paiement enregistré</h4>
+                        <p class="text-muted">Vos paiements de loyer apparaîtront ici une fois effectués.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section d'aide -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle text-info me-2"></i>
+                        Besoin d'aide ?
+                    </h6>
+                    <p class="card-text small text-muted mb-3">
+                        Si vous avez des questions concernant vos paiements ou si vous rencontrez des difficultés.
+                    </p>
+                    <a href="mailto:support@immogest.sn" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-envelope me-2"></i>Contacter le Support
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-info-circle text-success me-2"></i>
+                        Moyens de Paiement
+                    </h6>
+                    <p class="card-text small text-muted mb-3">
+                        Paiement par virement bancaire, mobile money (Orange Money, Free Money) ou espèces.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-primary">Virement</span>
+                        <span class="badge bg-warning">Mobile Money</span>
+                        <span class="badge bg-success">Espèces</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de paiement -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-credit-card text-success me-2"></i>
+                    Confirmation de Paiement
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-check-circle text-success display-1"></i>
+                    </div>
+                    <h4>Paiement en cours de traitement</h4>
+                    <p class="text-muted">
+                        Votre paiement est en cours de traitement. Vous recevrez une confirmation par email une fois validé.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Simuler le processus de paiement
+document.addEventListener('DOMContentLoaded', function() {
+    const payButtons = document.querySelectorAll('.btn-pay-now');
+    payButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Simuler un délai de traitement
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+                paymentModal.show();
+                
+                // Reset button after modal is shown
+                setTimeout(() => {
+                    this.innerHTML = '<i class="bi bi-credit-card me-1"></i>Payer';
+                    this.disabled = false;
+                }, 1000);
+            }, 2000);
+        });
+    });
+});
+</script>
+</body>
+</html>

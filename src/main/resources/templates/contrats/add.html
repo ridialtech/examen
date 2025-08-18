@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Nouveau Contrat - ImmoGest', ~{::content})}">
+<head>
+    <title>Nouveau Contrat - ImmoGest</title>
+</head>
+<body>
+<div th:fragment="content" class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-file-plus me-2"></i>
+                        Nouveau Contrat de Location
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Messages d'erreur -->
+                    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <form th:action="@{/contrats/save}" th:object="${contrat}" method="post">
+                        <div class="row">
+                            <!-- Sélection du locataire -->
+                            <div class="col-md-6 mb-3">
+                                <label for="locataireId" class="form-label fw-bold">
+                                    <i class="bi bi-person me-2 text-primary"></i>Locataire
+                                </label>
+                                <select class="form-select" id="locataireId" name="locataireId" required>
+                                    <option value="">Choisir un locataire...</option>
+                                    <option th:each="locataire : ${locataires}" 
+                                            th:value="${locataire.id}" 
+                                            th:text="${locataire.nom + ' (' + locataire.email + ')'}">
+                                        Nom Locataire (email@exemple.com)
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Sélection de l'unité -->
+                            <div class="col-md-6 mb-3">
+                                <label for="uniteId" class="form-label fw-bold">
+                                    <i class="bi bi-door-open me-2 text-success"></i>Unité de Location
+                                </label>
+                                <select class="form-select" id="uniteId" name="uniteId" required>
+                                    <option value="">Choisir une unité...</option>
+                                    <option th:each="unite : ${unites}" 
+                                            th:value="${unite.id}" 
+                                            th:text="'Unité ' + ${unite.numero} + ' - ' + ${unite.immeuble?.nom} + ' (' + ${#numbers.formatInteger(unite.loyer, 0, 'DEFAULT')} + ' FCFA)'">
+                                        Unité 101 - Nom Immeuble (500,000 FCFA)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Date de début -->
+                            <div class="col-md-6 mb-3">
+                                <label for="dateDebut" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-plus me-2 text-success"></i>Date de Début
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="dateDebut" 
+                                       th:field="*{dateDebut}"
+                                       required>
+                            </div>
+
+                            <!-- Date de fin -->
+                            <div class="col-md-6 mb-3">
+                                <label for="dateFin" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-minus me-2 text-danger"></i>Date de Fin
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="dateFin" 
+                                       th:field="*{dateFin}"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Montant -->
+                        <div class="mb-3">
+                            <label for="montant" class="form-label fw-bold">
+                                <i class="bi bi-cash-stack me-2 text-warning"></i>Montant Mensuel (FCFA)
+                            </label>
+                            <div class="input-group">
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="montant" 
+                                       th:field="*{montant}"
+                                       min="0"
+                                       step="1000"
+                                       placeholder="Ex: 450000"
+                                       required>
+                                <span class="input-group-text">FCFA</span>
+                            </div>
+                            <div class="form-text">Le montant sera automatiquement pré-rempli selon l'unité sélectionnée</div>
+                        </div>
+
+                        <!-- Informations sur le contrat -->
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle me-2"></i>Informations importantes :</h6>
+                            <ul class="mb-0">
+                                <li>Le contrat sera automatiquement activé</li>
+                                <li>L'unité sélectionnée sera marquée comme occupée</li>
+                                <li>La date de fin doit être postérieure à la date de début</li>
+                                <li>Le montant peut être différent du loyer de base de l'unité</li>
+                            </ul>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-lg me-2"></i>Créer le Contrat
+                            </button>
+                            <a th:href="@{/contrats}" class="btn btn-secondary">
+                                <i class="bi bi-x-lg me-2"></i>Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-remplir le montant quand une unité est sélectionnée
+document.getElementById('uniteId').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    if (selectedOption && selectedOption.value) {
+        const text = selectedOption.text;
+        const loyerMatch = text.match(/\(([0-9,]+) FCFA\)/);
+        if (loyerMatch) {
+            const loyer = loyerMatch[1].replace(/,/g, '');
+            document.getElementById('montant').value = loyer;
+        }
+    }
+});
+
+// Validation des dates
+document.getElementById('dateFin').addEventListener('change', function() {
+    const dateDebut = new Date(document.getElementById('dateDebut').value);
+    const dateFin = new Date(this.value);
+    
+    if (dateFin <= dateDebut) {
+        alert('La date de fin doit être postérieure à la date de début');
+        this.value = '';
+    }
+});
+</script>
+</body>
+</html>

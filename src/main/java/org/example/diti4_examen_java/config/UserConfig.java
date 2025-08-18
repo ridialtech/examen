@@ -12,17 +12,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class UserConfig {
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 
     @Bean
     CommandLineRunner initUsers(UserRepository userRepository, PasswordEncoder encoder) {
         return args -> {
-            createUser(userRepository, encoder, "admin@demo.com", Role.ADMIN);
-            createUser(userRepository, encoder, "owner@demo.com", Role.OWNER);
-            createUser(userRepository, encoder, "tenant@demo.com", Role.TENANT);
+            createUser(userRepository, encoder, "administrateur@local.com", Role.ADMIN);
+            createUser(userRepository, encoder, "proprietaire@local.com", Role.OWNER);
+            createUser(userRepository, encoder, "locataire@local.com", Role.TENANT);
         };
     }
 
@@ -32,6 +28,24 @@ public class UserConfig {
             user.setEmail(email);
             user.setPassword(encoder.encode("password"));
             user.setRole(role);
+            
+            // Set required fields based on role
+            switch (role) {
+                case ADMIN -> {
+                    user.setFirstName("Administrateur");
+                    user.setLastName("ImmoGest");
+                }
+                case OWNER -> {
+                    user.setFirstName("Propriétaire");
+                    user.setLastName("ImmoGest");
+                }
+                case TENANT -> {
+                    user.setFirstName("Locataire");
+                    user.setLastName("ImmoGest");
+                }
+            }
+            user.setEnabled(true);
+            
             return repo.save(user);
         });
     }

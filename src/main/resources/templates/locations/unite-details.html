@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails de l'Unité</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{layout :: layout}">
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/locations/">Circuit de Location</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            Détails Unité <span th:text="${unite.numero}"></span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- En-tête de l'unité -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h2 class="mb-0">
+                                <i class="fas fa-door-open"></i>
+                                Unité <span th:text="${unite.numero}"></span>
+                            </h2>
+                            <span class="badge" 
+                                  th:classappend="${unite.statut == 'disponible'} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${unite.statut == 'disponible'} ? 'DISPONIBLE' : 'OCCUPÉE'">
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4 class="text-primary mb-3" th:text="${unite.immeuble?.nom}"></h4>
+                                <p class="mb-3">
+                                    <i class="fas fa-map-marker-alt text-danger fa-lg"></i>
+                                    <span class="ms-2 fs-5" th:text="${unite.immeuble?.adresse}"></span>
+                                </p>
+                                
+                                <div th:if="${unite.immeuble?.description}" class="mb-3">
+                                    <h6><i class="fas fa-info-circle"></i> Description de l'immeuble</h6>
+                                    <p class="text-muted" th:text="${unite.immeuble?.description}"></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <i class="fas fa-euro-sign text-success fa-3x mb-2"></i>
+                                    <h3 class="text-success mb-0" th:text="${unite.loyer}"></h3>
+                                    <p class="text-muted mb-0">€ par mois</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Caractéristiques de l'unité -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list-ul"></i> Caractéristiques de l'Unité
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="p-4 bg-light rounded">
+                                    <i class="fas fa-expand-arrows-alt text-info fa-2x mb-2"></i>
+                                    <h4 class="mb-1" th:text="${unite.surface}"></h4>
+                                    <p class="text-muted mb-0">m² de surface</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="p-4 bg-light rounded">
+                                    <i class="fas fa-door-closed text-warning fa-2x mb-2"></i>
+                                    <h4 class="mb-1" th:text="${unite.pieces}"></h4>
+                                    <p class="text-muted mb-0">pièces</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="p-4 bg-light rounded">
+                                    <i class="fas fa-building text-primary fa-2x mb-2"></i>
+                                    <h4 class="mb-1">Unité</h4>
+                                    <p class="text-muted mb-0" th:text="${unite.numero}">numéro</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="p-4 bg-light rounded">
+                                    <i th:class="${unite.statut == 'disponible'} ? 'fas fa-check-circle text-success fa-2x mb-2' : 'fas fa-times-circle text-danger fa-2x mb-2'"></i>
+                                    <h6 class="mb-1" th:text="${unite.statut == 'disponible'} ? 'Disponible' : 'Occupée'"></h6>
+                                    <p class="text-muted mb-0">statut</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations sur l'immeuble -->
+        <div th:if="${unite.immeuble}" class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-building"></i> Informations sur l'Immeuble
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4" th:if="${unite.immeuble.typeImmeuble}">
+                                <h6><i class="fas fa-home text-info"></i> Type</h6>
+                                <p th:text="${unite.immeuble.typeImmeuble}"></p>
+                            </div>
+                            <div class="col-md-4" th:if="${unite.immeuble.anneConstruction}">
+                                <h6><i class="fas fa-calendar-alt text-warning"></i> Année de construction</h6>
+                                <p th:text="${unite.immeuble.anneConstruction}"></p>
+                            </div>
+                            <div class="col-md-4" th:if="${unite.immeuble.surfaceTotale}">
+                                <h6><i class="fas fa-expand-arrows-alt text-primary"></i> Surface totale</h6>
+                                <p th:text="${unite.immeuble.surfaceTotale + ' m²'}"></p>
+                            </div>
+                        </div>
+
+                        <!-- Équipements -->
+                        <div th:if="${unite.immeuble.equipements != null && !unite.immeuble.equipements.empty}">
+                            <h6 class="mt-3"><i class="fas fa-tools text-success"></i> Équipements</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span th:each="equipement : ${unite.immeuble.equipements}" 
+                                      class="badge bg-success" th:text="${equipement}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- État actuel de la location -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div th:if="${contratActif}" class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-contract"></i> Contrat Actuel
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-user"></i> Locataire</h6>
+                                <p th:text="${contratActif.locataire?.nom}"></p>
+                                
+                                <h6><i class="fas fa-euro-sign"></i> Loyer</h6>
+                                <p><strong th:text="${contratActif.montant}"></strong> € par mois</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-calendar-alt"></i> Période</h6>
+                                <p>Du <strong th:text="${#temporals.format(contratActif.dateDebut, 'dd/MM/yyyy')}"></strong>
+                                   au <strong th:text="${#temporals.format(contratActif.dateFin, 'dd/MM/yyyy')}"></strong></p>
+                                
+                                <div th:if="${contratActif.dateFin.isAfter(#temporals.createNow())}">
+                                    <h6><i class="fas fa-clock"></i> Temps restant</h6>
+                                    <p><strong th:text="${contratActif.dateFin.toEpochDay() - #temporals.createNow().toEpochDay()}"></strong> jours</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div sec:authorize="hasAnyRole('ADMIN', 'OWNER')" class="mt-3">
+                            <div class="btn-group" role="group">
+                                <a th:href="@{/contrats/{id}/view(id=${contratActif.id})}" 
+                                   class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i> Voir le Contrat
+                                </a>
+                                <form th:action="@{/locations/contrat/{id}/renouveler(id=${contratActif.id})}" 
+                                      method="post" class="d-inline">
+                                    <input type="hidden" name="dureeEnMois" value="12">
+                                    <button type="submit" class="btn btn-success btn-sm"
+                                            onclick="return confirm('Renouveler ce contrat pour 12 mois ?')">
+                                        <i class="fas fa-redo"></i> Renouveler
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${unite.statut == 'disponible' && !contratActif}" class="card border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-check-circle"></i> Unité Disponible
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="fas fa-home fa-3x text-success mb-3"></i>
+                        <h4>Cette unité est disponible à la location</h4>
+                        <p class="text-muted">Aucun contrat actif. L'unité peut être louée immédiatement.</p>
+                        
+                        <div class="mt-4">
+                            <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                                <a th:href="@{/locations/unite/{id}/louer(id=${unite.id})}" 
+                                   class="btn btn-success btn-lg">
+                                    <i class="fas fa-key"></i> Créer un Contrat de Location
+                                </a>
+                            </span>
+                            <span sec:authorize="hasRole('TENANT')">
+                                <button class="btn btn-primary btn-lg" 
+                                        onclick="alert('Contactez le propriétaire pour organiser une visite de cette unité.')">
+                                    <i class="fas fa-phone"></i> Demander une Visite
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <a href="/locations/" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                        <a href="/locations/search" class="btn btn-outline-info">
+                            <i class="fas fa-search"></i> Autres Unités
+                        </a>
+                    </div>
+                    
+                    <div>
+                        <span sec:authorize="hasAnyRole('ADMIN', 'OWNER')">
+                            <a th:if="${unite.statut == 'disponible'}" 
+                               th:href="@{/locations/unite/{id}/louer(id=${unite.id})}" 
+                               class="btn btn-success">
+                                <i class="fas fa-key"></i> Louer cette Unité
+                            </a>
+                            <a th:href="@{/unites/{id}/edit(id=${unite.id})}" 
+                               class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

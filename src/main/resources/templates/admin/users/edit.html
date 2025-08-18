@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Modifier Utilisateur - Admin', ~{::content})}">
+<head>
+    <title>Modifier Utilisateur - Admin</title>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body>
+<div th:fragment="content" x-data="editUserForm()">
+    
+    <!-- Header Section -->
+    <div class="admin-page-header">
+        <div class="container-fluid">
+            <div class="row align-items-center py-4">
+                <div class="col-lg-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard Admin</a></li>
+                            <li class="breadcrumb-item"><a href="/admin/users">Utilisateurs</a></li>
+                            <li class="breadcrumb-item active">Modifier Utilisateur</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title">
+                        <i class="bi bi-person-gear me-3"></i>
+                        Modifier l'Utilisateur
+                    </h1>
+                    <p class="page-description">Modification des informations et permissions d'un compte utilisateur existant</p>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <a href="/admin/users" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- User Info Card -->
+            <div class="col-lg-4 col-xl-3 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-person-circle me-2"></i>
+                            Informations Utilisateur
+                        </h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="user-avatar-large mb-3">
+                            <i class="bi bi-person-circle display-1 text-muted"></i>
+                        </div>
+                        <h5 class="mb-1" th:text="${user.fullName ?: 'Nom Utilisateur'}">Nom Utilisateur</h5>
+                        <p class="text-muted mb-2" th:text="${user.email}">email@example.com</p>
+                        <span class="badge" 
+                              th:class="${user.role?.name() == 'ADMIN'} ? 'bg-danger' : 
+                                        ${user.role?.name() == 'OWNER'} ? 'bg-primary' : 'bg-info'"
+                              th:text="${user.role?.name() ?: 'N/A'}">ROLE</span>
+                        
+                        <hr class="my-3">
+                        
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border-end">
+                                    <div class="h6 mb-0" th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'dd/MM/yyyy') : 'N/A'}">01/01/2024</div>
+                                    <small class="text-muted">Créé le</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h6 mb-0" th:text="${user.lastLogin != null ? #temporals.format(user.lastLogin, 'dd/MM/yyyy') : 'Jamais'}">Jamais</div>
+                                <small class="text-muted">Dernière connexion</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="form-check form-switch justify-content-center">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       th:checked="${user.enabled}"
+                                       th:onchange="'toggleUserStatus(' + ${user.id} + ', this.checked)'">
+                                <label class="form-check-label">
+                                    <span th:text="${user.enabled} ? 'Compte Actif' : 'Compte Inactif'">Statut</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-lightning-fill me-2"></i>
+                            Actions Rapides
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-info btn-sm" 
+                                    th:onclick="'resetPassword(' + ${user.id} + ')'">
+                                <i class="bi bi-key me-2"></i>
+                                Réinitialiser le mot de passe
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm"
+                                    th:onclick="'sendActivationEmail(' + ${user.id} + ')'">
+                                <i class="bi bi-envelope me-2"></i>
+                                Envoyer email d'activation
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm"
+                                    th:onclick="'deleteUser(' + ${user.id} + ', \'' + ${user.fullName} + '\')'">
+                                <i class="bi bi-trash me-2"></i>
+                                Supprimer le compte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Edit Form -->
+            <div class="col-lg-8 col-xl-9">
+                
+                <!-- Success/Error Messages -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span th:text="${success}">Utilisateur modifié avec succès</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Erreur lors de la modification</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Edit Form Tabs -->
+                <div class="card">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active" 
+                                        data-bs-toggle="tab" 
+                                        data-bs-target="#personal-info" 
+                                        type="button">
+                                    <i class="bi bi-person me-2"></i>
+                                    Informations Personnelles
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" 
+                                        data-bs-toggle="tab" 
+                                        data-bs-target="#account-settings" 
+                                        type="button">
+                                    <i class="bi bi-gear me-2"></i>
+                                    Paramètres du Compte
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" 
+                                        data-bs-toggle="tab" 
+                                        data-bs-target="#security" 
+                                        type="button">
+                                    <i class="bi bi-shield-lock me-2"></i>
+                                    Sécurité
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form th:action="@{'/admin/users/edit/' + ${user.id}}" 
+                              th:object="${user}" 
+                              method="post" 
+                              @submit="validateForm($event)"
+                              novalidate>
+                            
+                            <div class="tab-content">
+                                <!-- Personal Information Tab -->
+                                <div class="tab-pane fade show active" id="personal-info">
+                                    <div class="form-section">
+                                        <h6 class="form-section-title">
+                                            <i class="bi bi-person me-2"></i>
+                                            Informations Personnelles
+                                        </h6>
+                                        
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="firstName" class="form-label required">Prénom</label>
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       id="firstName" 
+                                                       th:field="*{firstName}"
+                                                       required
+                                                       x-model="formData.firstName"
+                                                       @blur="validateField('firstName')"
+                                                       :class="{'is-invalid': errors.firstName}">
+                                                <div class="invalid-feedback" x-show="errors.firstName" x-text="errors.firstName"></div>
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <label for="lastName" class="form-label required">Nom</label>
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       id="lastName" 
+                                                       th:field="*{lastName}"
+                                                       required
+                                                       x-model="formData.lastName"
+                                                       @blur="validateField('lastName')"
+                                                       :class="{'is-invalid': errors.lastName}">
+                                                <div class="invalid-feedback" x-show="errors.lastName" x-text="errors.lastName"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-3">
+                                            <label for="email" class="form-label required">Adresse Email</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                                <input type="email" 
+                                                       class="form-control" 
+                                                       id="email" 
+                                                       th:field="*{email}"
+                                                       required
+                                                       x-model="formData.email"
+                                                       @blur="validateField('email')"
+                                                       :class="{'is-invalid': errors.email}"
+                                                       placeholder="exemple@email.com">
+                                            </div>
+                                            <div class="invalid-feedback" x-show="errors.email" x-text="errors.email"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Account Settings Tab -->
+                                <div class="tab-pane fade" id="account-settings">
+                                    <div class="form-section">
+                                        <h6 class="form-section-title">
+                                            <i class="bi bi-shield-check me-2"></i>
+                                            Rôle et Permissions
+                                        </h6>
+                                        
+                                        <div class="mb-3">
+                                            <label for="role" class="form-label required">Rôle Utilisateur</label>
+                                            <select class="form-select" 
+                                                    id="role" 
+                                                    th:field="*{role}"
+                                                    required
+                                                    x-model="formData.role"
+                                                    @change="updateRoleDescription()"
+                                                    :class="{'is-invalid': errors.role}">
+                                                <option value="">Sélectionner un rôle</option>
+                                                <option th:each="role : ${roles}" 
+                                                        th:value="${role}" 
+                                                        th:text="${role}"
+                                                        th:selected="${role == user.role}">ROLE</option>
+                                            </select>
+                                            <div class="invalid-feedback" x-show="errors.role" x-text="errors.role"></div>
+                                        </div>
+                                        
+                                        <!-- Role Description -->
+                                        <div class="role-description" x-show="roleDescription" x-transition>
+                                            <div class="alert alert-info">
+                                                <h6 class="alert-heading">
+                                                    <i class="bi bi-info-circle me-2"></i>
+                                                    Permissions du rôle
+                                                </h6>
+                                                <p class="mb-0" x-text="roleDescription"></p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-check">
+                                            <input class="form-check-input" 
+                                                   type="checkbox" 
+                                                   id="enabled" 
+                                                   th:field="*{enabled}"
+                                                   x-model="formData.enabled">
+                                            <label class="form-check-label" for="enabled">
+                                                Compte activé
+                                            </label>
+                                            <div class="form-text">L'utilisateur pourra se connecter</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Security Tab -->
+                                <div class="tab-pane fade" id="security">
+                                    <div class="form-section">
+                                        <h6 class="form-section-title">
+                                            <i class="bi bi-lock me-2"></i>
+                                            Modification du Mot de Passe
+                                        </h6>
+                                        
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            <strong>Attention:</strong> Laissez ces champs vides si vous ne souhaitez pas modifier le mot de passe.
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="password" class="form-label">Nouveau Mot de Passe</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                                <input :type="showPassword ? 'text' : 'password'" 
+                                                       class="form-control" 
+                                                       id="password" 
+                                                       name="password"
+                                                       x-model="formData.password"
+                                                       @input="checkPasswordStrength()"
+                                                       @blur="validateField('password')"
+                                                       :class="{'is-invalid': errors.password}"
+                                                       placeholder="Laisser vide pour ne pas modifier">
+                                                <button type="button" 
+                                                        class="btn btn-outline-secondary" 
+                                                        @click="showPassword = !showPassword">
+                                                    <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                                                </button>
+                                            </div>
+                                            <div class="invalid-feedback" x-show="errors.password" x-text="errors.password"></div>
+                                            
+                                            <!-- Password Strength Indicator -->
+                                            <div class="password-strength mt-2" x-show="formData.password.length > 0">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <small class="text-muted">Force du mot de passe</small>
+                                                    <small x-text="passwordStrength.label" :class="passwordStrength.class"></small>
+                                                </div>
+                                                <div class="progress" style="height: 4px;">
+                                                    <div class="progress-bar" 
+                                                         :class="passwordStrength.class"
+                                                         :style="'width: ' + passwordStrength.percentage + '%'"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="confirmPassword" class="form-label">Confirmer le Nouveau Mot de Passe</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                                <input type="password" 
+                                                       class="form-control" 
+                                                       id="confirmPassword"
+                                                       x-model="formData.confirmPassword"
+                                                       @blur="validateField('confirmPassword')"
+                                                       :class="{'is-invalid': errors.confirmPassword}"
+                                                       placeholder="Répétez le nouveau mot de passe">
+                                            </div>
+                                            <div class="invalid-feedback" x-show="errors.confirmPassword" x-text="errors.confirmPassword"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <div class="d-flex gap-3">
+                                    <button type="submit" 
+                                            class="btn btn-primary btn-lg"
+                                            :disabled="!isFormValid()">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        Enregistrer les Modifications
+                                    </button>
+                                    
+                                    <button type="button" 
+                                            class="btn btn-secondary btn-lg"
+                                            @click="resetForm()">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>
+                                        Réinitialiser
+                                    </button>
+                                    
+                                    <a href="/admin/users" class="btn btn-outline-secondary btn-lg">
+                                        <i class="bi bi-x-circle me-2"></i>
+                                        Annuler
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editUserForm() {
+    return {
+        showPassword: false,
+        formData: {
+            firstName: document.getElementById('firstName')?.value || '',
+            lastName: document.getElementById('lastName')?.value || '',
+            email: document.getElementById('email')?.value || '',
+            password: '',
+            confirmPassword: '',
+            role: document.getElementById('role')?.value || '',
+            enabled: document.getElementById('enabled')?.checked || false
+        },
+        errors: {},
+        passwordStrength: {
+            percentage: 0,
+            label: '',
+            class: ''
+        },
+        roleDescription: '',
+        
+        init() {
+            this.updateRoleDescription();
+        },
+        
+        validateField(fieldName) {
+            switch(fieldName) {
+                case 'firstName':
+                    if (!this.formData.firstName.trim()) {
+                        this.errors.firstName = 'Le prénom est requis';
+                    } else if (this.formData.firstName.length < 2) {
+                        this.errors.firstName = 'Le prénom doit contenir au moins 2 caractères';
+                    } else {
+                        delete this.errors.firstName;
+                    }
+                    break;
+                    
+                case 'lastName':
+                    if (!this.formData.lastName.trim()) {
+                        this.errors.lastName = 'Le nom est requis';
+                    } else if (this.formData.lastName.length < 2) {
+                        this.errors.lastName = 'Le nom doit contenir au moins 2 caractères';
+                    } else {
+                        delete this.errors.lastName;
+                    }
+                    break;
+                    
+                case 'email':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!this.formData.email.trim()) {
+                        this.errors.email = 'L\'email est requis';
+                    } else if (!emailRegex.test(this.formData.email)) {
+                        this.errors.email = 'Veuillez entrer un email valide';
+                    } else {
+                        delete this.errors.email;
+                    }
+                    break;
+                    
+                case 'password':
+                    if (this.formData.password && this.formData.password.length > 0 && this.formData.password.length < 8) {
+                        this.errors.password = 'Le mot de passe doit contenir au moins 8 caractères';
+                    } else {
+                        delete this.errors.password;
+                    }
+                    break;
+                    
+                case 'confirmPassword':
+                    if (this.formData.password && this.formData.password !== this.formData.confirmPassword) {
+                        this.errors.confirmPassword = 'Les mots de passe ne correspondent pas';
+                    } else {
+                        delete this.errors.confirmPassword;
+                    }
+                    break;
+                    
+                case 'role':
+                    if (!this.formData.role) {
+                        this.errors.role = 'Veuillez sélectionner un rôle';
+                    } else {
+                        delete this.errors.role;
+                    }
+                    break;
+            }
+        },
+        
+        checkPasswordStrength() {
+            const password = this.formData.password;
+            if (!password) {
+                this.passwordStrength = { percentage: 0, label: '', class: '' };
+                return;
+            }
+            
+            let score = 0;
+            
+            if (password.length >= 8) score += 20;
+            if (password.length >= 12) score += 20;
+            if (/[a-z]/.test(password)) score += 20;
+            if (/[A-Z]/.test(password)) score += 20;
+            if (/[0-9]/.test(password)) score += 10;
+            if (/[^A-Za-z0-9]/.test(password)) score += 10;
+            
+            this.passwordStrength.percentage = score;
+            
+            if (score < 40) {
+                this.passwordStrength.label = 'Faible';
+                this.passwordStrength.class = 'bg-danger';
+            } else if (score < 70) {
+                this.passwordStrength.label = 'Moyen';
+                this.passwordStrength.class = 'bg-warning';
+            } else {
+                this.passwordStrength.label = 'Fort';
+                this.passwordStrength.class = 'bg-success';
+            }
+        },
+        
+        updateRoleDescription() {
+            const descriptions = {
+                'ADMIN': 'Accès complet au système, gestion des utilisateurs, paramètres globaux et analytics avancés.',
+                'OWNER': 'Gestion des propriétés, contrats, locataires et paiements. Accès aux rapports financiers.',
+                'TENANT': 'Accès limité aux informations personnelles, contrats et paiements propres.'
+            };
+            
+            this.roleDescription = descriptions[this.formData.role] || '';
+        },
+        
+        isFormValid() {
+            // Basic validation
+            const hasBasicInfo = this.formData.firstName.trim() && 
+                                this.formData.lastName.trim() && 
+                                this.formData.email.trim() && 
+                                this.formData.role;
+            
+            // Password validation (only if password is provided)
+            const passwordValid = !this.formData.password || 
+                                 (this.formData.password === this.formData.confirmPassword && 
+                                  this.formData.password.length >= 8);
+            
+            return hasBasicInfo && passwordValid && Object.keys(this.errors).length === 0;
+        },
+        
+        validateForm(event) {
+            // Validate all fields
+            this.validateField('firstName');
+            this.validateField('lastName');
+            this.validateField('email');
+            this.validateField('password');
+            this.validateField('confirmPassword');
+            this.validateField('role');
+            
+            if (Object.keys(this.errors).length > 0) {
+                event.preventDefault();
+                
+                // Scroll to first error
+                const firstErrorField = document.querySelector('.is-invalid');
+                if (firstErrorField) {
+                    firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstErrorField.focus();
+                }
+                
+                return false;
+            }
+            
+            return true;
+        },
+        
+        resetForm() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser le formulaire ?')) {
+                location.reload();
+            }
+        }
+    }
+}
+
+function toggleUserStatus(userId, enabled) {
+    fetch(`/admin/users/toggle-status/${userId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the label
+            const label = document.querySelector('.form-check-label span');
+            label.textContent = data.enabled ? 'Compte Actif' : 'Compte Inactif';
+            
+            showToast(data.message, 'success');
+        } else {
+            // Revert the checkbox
+            event.target.checked = !enabled;
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        event.target.checked = !enabled;
+        showToast('Erreur lors du changement de statut', 'error');
+    });
+}
+
+function resetPassword(userId) {
+    if (confirm('Êtes-vous sûr de vouloir réinitialiser le mot de passe de cet utilisateur ?\\n\\nUn nouveau mot de passe temporaire sera généré et envoyé par email.')) {
+        fetch(`/admin/users/${userId}/reset-password`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Mot de passe réinitialisé avec succès. Un email a été envoyé à l\'utilisateur.', 'success');
+            } else {
+                showToast(data.message || 'Erreur lors de la réinitialisation', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Erreur lors de la réinitialisation du mot de passe', 'error');
+        });
+    }
+}
+
+function sendActivationEmail(userId) {
+    if (confirm('Envoyer un email d\'activation à cet utilisateur ?')) {
+        fetch(`/admin/users/${userId}/send-activation`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Email d\'activation envoyé avec succès', 'success');
+            } else {
+                showToast(data.message || 'Erreur lors de l\'envoi', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Erreur lors de l\'envoi de l\'email', 'error');
+        });
+    }
+}
+
+function deleteUser(userId, userName) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?\\n\\nCette action est irréversible et supprimera toutes les données associées.`)) {
+        fetch(`/admin/users/delete/${userId}`, {
+            method: 'POST'
+        })
+        .then(response => {
+            if (response.ok) {
+                showToast('Utilisateur supprimé avec succès', 'success');
+                setTimeout(() => {
+                    window.location.href = '/admin/users';
+                }, 2000);
+            } else {
+                showToast('Erreur lors de la suppression', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Erreur lors de la suppression', 'error');
+        });
+    }
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.admin-page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: -2rem -15px 0 -15px;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.page-description {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 0;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.breadcrumb-item a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: white;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.5rem;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.user-avatar-large {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-radius: 50%;
+}
+
+.nav-tabs .nav-link {
+    color: #6c757d;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 1rem 1.5rem;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: #0d6efd;
+    background: none;
+    border-bottom-color: #0d6efd;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+    border-color: transparent;
+}
+
+.form-section {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.form-section-title {
+    color: #4a5568;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: #dc3545;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+.form-control.is-invalid, .form-select.is-invalid {
+    border-color: #dc3545;
+}
+
+.input-group-text {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-right: none;
+    color: #6c757d;
+}
+
+.password-strength .progress {
+    background: #e9ecef;
+    border-radius: 2px;
+}
+
+.role-description {
+    margin-top: 1rem;
+}
+
+.role-description .alert {
+    border: none;
+    background: #e7f3ff;
+    color: #0c63e4;
+    border-radius: 8px;
+}
+
+.form-actions {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+    background: #6c757d;
+    transform: none;
+    box-shadow: none;
+    opacity: 0.6;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.alert {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+}
+
+.d-grid .btn {
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .admin-page-header .col-lg-4 {
+        text-align: center !important;
+        margin-top: 1rem;
+    }
+    
+    .col-lg-4.mb-4 {
+        order: 2;
+    }
+    
+    .col-lg-8 {
+        order: 1;
+    }
+    
+    .nav-tabs .nav-link {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .form-actions .d-flex {
+        flex-direction: column;
+        gap: 0.75rem !important;
+    }
+    
+    .btn-lg {
+        width: 100%;
+    }
+}
+</style>
+
+</body>
+</html>
